@@ -57,7 +57,7 @@ export default function AccountPage() {
   const { t } = useTranslation(I18nNamespace.COMMON);
   const { user, avatarColor, setAvatarColor, isAuthenticated, openLoginModal, logout } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<AccountTab>(AccountTab.ORDERS);
+  const [activeTab, setActiveTab] = useState<AccountTab>(AccountTab.PROFILE);
   const [page, setPage] = useState(1);
   const { data, isLoading, isError, error, refetch } = useTransactions(
     isAuthenticated,

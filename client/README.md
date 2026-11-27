@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Juntos se Faz — Front-end (`client/`)
 
-## Getting Started
+Interface web do e-commerce **Juntos se Faz**, desenvolvida com **Next.js 16 (App Router)**, **React 19**, **TypeScript** (zero `any`), **TanStack React Query**, **Axios**, **Sass (CSS Modules)** e **i18next (`pt-BR`)**.
 
-First, run the development server:
+> Para a visão geral completa do projeto, integração com gateways, Docker Compose e documentação de IA, consulte o [README.md raiz](../README.md).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## Estrutura de Pastas
+
+```text
+client/src/
+├── api/            # baseApi (Axios + Bearer + refresh 401), useLogin, useRegister, useChangePassword, useProducts, useTransactions, useViaCep
+├── app/            # Rotas: /, /categories, /categories/[category], /products/[slug], /checkout, /account, /400, /500, not-found, error, global-error
+├── components/     # Componentes isolados (index.tsx, props.ts, styles.module.scss) — inclui Skeleton, ErrorFeedback, ProductCard, Modal (blur), Toast
+├── constants/      # Constantes estáticas (catalog.constants, checkout.constants, account.constants)
+├── entities/       # Modelos de domínio (Product, Transaction, User, etc.)
+├── enum/           # Enums centralizados (endpoints, métodos de pagamento, status HTTP, abas da conta, tema, i18n)
+├── hooks/          # Hooks de estado/negócio (useAuth, useCart, useTheme, useNotificationService, useSearch)
+├── i18n/           # Traduções tipadas em pt-BR
+├── lib/            # Camada server-side com 'use cache' para SSG/ISR e metadata
+├── providers/      # Contextos globais (Theme, I18n, Notification, Query, Auth, Cart, Search)
+├── styles/         # Tokens Sass e variáveis CSS (Dark / Light Mode)
+└── utils/          # Máscaras e validações (validateCheckout, formatPrice)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variáveis de Ambiente (opcionais)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variável | Padrão | Descrição |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:3333` | URL pública da API Express. |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Base URL usada em `metadataBase`, `canonical`, `sitemap.xml` e `robots.txt`. |
+| `INTERNAL_API_URL` | *(vazio)* | URL interna da API dentro da rede Docker (`http://server:3333`) para SSR/ISR. |
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+yarn install      # Instala dependências
+yarn dev          # Servidor de desenvolvimento em http://localhost:3000
+yarn typecheck    # Verificação TypeScript (tsc --noEmit)
+yarn lint         # ESLint 9
+yarn test         # Suíte Vitest + Testing Library + Happy DOM (36 testes)
+yarn build        # Build de produção Next.js 16 (Turbopack + SSG/ISR)
+yarn start        # Sobe o build de produção
+```

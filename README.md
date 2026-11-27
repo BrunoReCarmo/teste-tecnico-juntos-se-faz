@@ -55,16 +55,17 @@ Oferecer uma experiência completa de compra online de eletrônicos — desde a 
 
 ## Principais Funcionalidades
 
-- **Catálogo de produtos e categorias**: listagem paginada com cache de leitura no back-end, página dedicada por categoria (`/categories` e `/categories/[category]`) e página de detalhe do produto (`/products/[slug]`) com galeria, especificações e avaliações de clientes.
+- **Catálogo de produtos e categorias**: grid responsivo de 3 colunas com paginação, cache de leitura no back-end, cards enriquecidos (avaliação com estrela, descrição limitada a 2 linhas, destaques e parcelamento), página dedicada por categoria (`/categories` e `/categories/[category]`) e página de detalhe do produto (`/products/[slug]`) com galeria, especificações e avaliações de clientes.
 - **Busca global (`Ctrl+K` / `⌘K`)**: modal com backdrop blur para localizar produtos e categorias rapidamente.
 - **Carrinho com validação de estoque em tempo real**: cada adição/incremento valida disponibilidade diretamente na API (`POST /cart/validate`).
-- **Autenticação completa**: cadastro (`POST /auth/register`), login (`POST /auth/login`), renovação silenciosa de sessão (`POST /auth/refresh` em cookie `HttpOnly`) e logout (`POST /auth/logout`).
+- **Autenticação e segurança**: cadastro (`POST /auth/register`), login (`POST /auth/login`), renovação silenciosa de sessão (`POST /auth/refresh` em cookie `HttpOnly`), logout (`POST /auth/logout`) e alteração real de senha com verificação bcrypt (`PATCH /auth/password`).
 - **Checkout completo (estilo Mercado Livre / Shopee)**:
   - Consulta automática de endereço via **ViaCEP** ao digitar os 8 dígitos do CEP (usuário preenche apenas número e complemento).
   - Máscaras e validações em tempo real (CPF, CEP, cartão de crédito, validade e CVV) com exibição clara dos erros por campo.
   - Escolha entre **Pix**, **Cartão de Crédito** (com parcelamento) e **Boleto**.
-  - Acompanhamento em tempo real do status da transação (`PENDING` → `APPROVED` / `FAILED`) sem travar o carrinho em caso de falha.
-- **Central da Conta (`/account`)**: perfil do usuário com avatar personalizável por cor e histórico paginado de transações.
+  - Acompanhamento em tempo real do status da transação (`PENDING` → `APPROVED` / `FAILED`) preservando o carrinho em caso de falha.
+- **Central da Conta (`/account`)**: organizada em abas (**Perfil** → **Histórico de Compras** → **Segurança**), com avatar personalizável por cor, histórico paginado com badges diferenciados por status (`Aprovado`, `Pendente`, `Falhou` com motivo, `Reembolsado`) e troca de senha integrada à API.
+- **Skeletons, feedback de erro e rotas HTTP**: estados de carregamento com shimmer (`Skeleton`), componente `ErrorFeedback` com código HTTP e botão *Tentar novamente*, além de páginas dedicadas para **400** (`/400`), **404** (`not-found.tsx`) e **500** (`/500`, `error.tsx`, `global-error.tsx`).
 - **UX e SEO**: Dark/Light Mode persistido, notificações Toast com barra de progresso animada, blur no fundo de modais, renderização híbrida (**SSG + ISR + PPR + CSR**), Open Graph dinâmico (`opengraph-image.tsx`), `robots.txt`, `sitemap.xml` e dados estruturados **JSON-LD** (`BreadcrumbList`, `Product`, `FAQPage`).
 
 ---
@@ -118,9 +119,10 @@ Cliente ──► Faz polling em GET /transactions/:id até sair de PENDING
 .
 ├── client/                         # Front-end Next.js 16 + React 19 + TypeScript + Sass
 │   ├── src/
-│   │   ├── api/                    # baseApi (Axios + refresh), useLogin, useRegister, useProducts, useTransactions, useViaCep
-│   │   ├── app/                    # App Router: /, /categories, /categories/[category], /products/[slug], /checkout, /account
-│   │   ├── components/             # Componentes isolados (index.tsx, props.ts, styles.module.scss)
+│   │   ├── api/                    # baseApi (Axios + refresh), useLogin, useRegister, useChangePassword, useProducts, useTransactions, useViaCep
+│   │   ├── app/                    # App Router: /, /categories, /products/[slug], /checkout, /account, /400, /500, not-found, error
+│   │   ├── components/             # Componentes isolados (Skeleton, ErrorFeedback, ProductCard, Modal, Toast, etc.)
+│   │   ├── constants/              # Constantes estáticas centralizadas (catálogo, checkout, conta)
 │   │   ├── entities/               # Modelos de domínio no client (Product, Transaction, User, etc.)
 │   │   ├── enum/                   # Enums centralizados (endpoints, métodos de pagamento, status, tema, i18n)
 │   │   ├── hooks/                  # Hooks de estado/lógica (useAuth, useCart, useTheme, useNotificationService, etc.)
@@ -260,7 +262,7 @@ yarn dev        # inicia em http://localhost:3000
 Toda a suíte roda de forma isolada e determinística (sem depender de banco externo ou internet):
 
 ```bash
-# Back-end — 50 testes (domínio, casos de uso, bcrypt, JWT, gateways Juntos Se Faz & Pagsmile, fallback, fila assíncrona e rotas HTTP)
+# Back-end — 51 testes (domínio, casos de uso, bcrypt, JWT, troca de senha, gateways Juntos Se Faz & Pagsmile, fallback, fila assíncrona e rotas HTTP)
 cd server
 yarn typecheck
 yarn test
@@ -289,7 +291,7 @@ Em conformidade com a **Seção 8 do desafio**, segue a documentação transpare
 - **Revisão, validação e testes realizados pelo candidato:**
   - Todas as decisões de produto, layout, fluxo de checkout, segurança e regras de negócio foram direcionadas, revisadas e ajustadas manualmente durante o desenvolvimento.
   - Bugs identificados em testes manuais reais no navegador (como fallback silencioso aprovando pagamentos sem URL configurada, estado residual no checkout após compra concluída, ajustes de endereço via ViaCEP e configuração de banco/Docker) foram diagnosticados e corrigidos iterativamente.
-  - Todo o código foi validado com `tsc --noEmit`, `eslint`, build de produção (`next build` e `tsc && tsc-alias`), execução completa dos **86 testes automatizados** (`50` no back-end e `36` no front-end) e validação em containers reais via `docker compose up --build`.
+  - Todo o código foi validado com `tsc --noEmit`, `eslint`, build de produção (`next build` e `tsc && tsc-alias`), execução completa dos **87 testes automatizados** (`51` no back-end e `36` no front-end) e validação em containers reais via `docker compose up --build`.
 
 ---
 
