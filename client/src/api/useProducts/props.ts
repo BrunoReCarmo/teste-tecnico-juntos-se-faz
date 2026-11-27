@@ -1,3 +1,4 @@
+import type { PaginationMeta } from '@/api/baseApi';
 import type { Product } from '@/entities/products';
 import type { ProductReview } from '@/entities/reviews';
 
@@ -8,6 +9,8 @@ export type { ProductReview } from '@/entities/reviews';
 export interface ProductsListResponse {
   /** List of active products matching the applied filters. */
   readonly products: readonly Product[];
+  /** Optional pagination metadata returned by the server. */
+  readonly pagination?: PaginationMeta;
 }
 
 /** Response envelope for `GET /products/:idOrSlug`. */

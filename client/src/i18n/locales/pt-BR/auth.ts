@@ -21,6 +21,7 @@ export const authPtBR = {
       name: 'Nome completo',
       email: 'E-mail',
       password: 'Senha',
+      confirmPassword: 'Confirmar senha',
     },
     submit: 'Criar conta',
     submitting: 'Criando conta...',
@@ -33,6 +34,7 @@ export const authPtBR = {
     emailInvalid: 'E-mail inválido.',
     passwordRequired: 'Senha é obrigatória.',
     passwordMinLength: 'Senha deve ter pelo menos 6 caracteres.',
+    passwordMismatch: 'As senhas não coincidem.',
   },
   notifications: {
     loginSuccessTitle: 'Login realizado com sucesso',

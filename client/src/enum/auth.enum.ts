@@ -39,6 +39,7 @@ export enum RegisterField {
   NAME = 'name',
   EMAIL = 'email',
   PASSWORD = 'password',
+  CONFIRM_PASSWORD = 'confirmPassword',
 }
 
 export enum StorageKey {

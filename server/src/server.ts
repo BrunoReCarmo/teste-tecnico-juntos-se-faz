@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { Pool } from 'pg';
 import { createApp } from '@/app';
 import { loadEnv, type Env } from '@/config/env';

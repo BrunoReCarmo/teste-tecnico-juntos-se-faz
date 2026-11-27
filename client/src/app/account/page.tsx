@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTransactions } from '@/api/useTransactions';
 import Breadcrumb from '@/components/Breadcrumb';
 import type { BreadcrumbItem } from '@/components/Breadcrumb/props';
 import Button from '@/components/Button';
 import Footer from '@/components/Footer';
+import Pagination from '@/components/Pagination';
 import StoreSidebar from '@/components/StoreSidebar';
 import UserAvatar from '@/components/UserAvatar';
 import { AvatarColor, I18nNamespace } from '@/enum';
@@ -19,7 +20,8 @@ const AVATAR_COLORS: readonly AvatarColor[] = Object.values(AvatarColor);
 export default function AccountPage() {
   const { t } = useTranslation(I18nNamespace.COMMON);
   const { user, avatarColor, setAvatarColor, isAuthenticated, openLoginModal, logout } = useAuth();
-  const { data, isLoading, isError } = useTransactions(isAuthenticated);
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError } = useTransactions(isAuthenticated, page, 5);
 
   const breadcrumbItems = useMemo<readonly BreadcrumbItem[]>(
     () => [{ label: t('footer.storeLink'), href: '/' }, { label: t('account.title') }],
@@ -111,6 +113,11 @@ export default function AccountPage() {
                       <strong className={styles.txAmount}>{formatPrice(tx.amountCents)}</strong>
                     </article>
                   ))}
+                  <Pagination
+                    page={data?.pagination?.page ?? page}
+                    totalPages={data?.pagination?.totalPages ?? 1}
+                    onPageChange={setPage}
+                  />
                 </div>
               )}
             </section>

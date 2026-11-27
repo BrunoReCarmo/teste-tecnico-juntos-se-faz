@@ -89,28 +89,51 @@ describe('Product Detail, Reviews, Transactions & Checkout (integração)', () =
     expect(res.body.reviews.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('GET /transactions exige autenticação e POST /checkout registra transação no histórico', async () => {
+  it('GET /transactions exige autenticação e POST /checkout enfileira pagamento (202) até aprovação', async () => {
     await request(app).get('/transactions').expect(401);
+
+    // Validação de cartão ausente quando paymentMethod = CREDIT_CARD
+    const invalidRes = await request(app)
+      .post('/checkout')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        items: [{ productId: PRODUCTS_SEED_DATA[0].id, quantity: 1 }],
+        paymentMethod: 'CREDIT_CARD',
+      })
+      .expect(400);
+    expect(invalidRes.body.error.code).toBe('VALIDATION_ERROR');
+    expect(invalidRes.body.error.details.length).toBeGreaterThan(0);
 
     const watch = PRODUCTS_SEED_DATA[0];
     const checkoutRes = await request(app)
       .post('/checkout')
       .set('Authorization', `Bearer ${accessToken}`)
-      .send({ items: [{ productId: watch.id, quantity: 1 }] })
-      .expect(200);
+      .send({ items: [{ productId: watch.id, quantity: 1 }], paymentMethod: 'PIX' })
+      .expect(202);
 
+    expect(checkoutRes.body.queueStatus).toBe('QUEUED');
     expect(checkoutRes.body.transaction).toMatchObject({
-      status: 'APPROVED',
+      status: 'PENDING',
       amountCents: watch.priceCents,
       currency: 'BRL',
     });
 
+    // Aguarda a fila assíncrona processar o pagamento
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    const statusRes = await request(app)
+      .get(`/transactions/${checkoutRes.body.transaction.id as string}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+
+    expect(statusRes.body.transaction.status).toBe('APPROVED');
+
     const listRes = await request(app)
-      .get('/transactions')
+      .get('/transactions?page=1&limit=5')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200);
 
     expect(listRes.body.transactions).toHaveLength(1);
-    expect(listRes.body.transactions[0].id).toBe(checkoutRes.body.transaction.id);
+    expect(listRes.body.pagination).toMatchObject({ page: 1, limit: 5, total: 1 });
   });
 });

@@ -51,6 +51,17 @@ export default function RegisterForm(props: RegisterFormProps) {
           error={errors.password}
           disabled={isPending}
         />
+        <TextField
+          id="register-confirm-password"
+          name={RegisterField.CONFIRM_PASSWORD}
+          type="password"
+          label={t('register.fields.confirmPassword')}
+          autoComplete="new-password"
+          value={values.confirmPassword}
+          onChange={handleChange}
+          error={errors.confirmPassword}
+          disabled={isPending}
+        />
 
         {formError !== null && (
           <p className={styles.formError} role="alert">

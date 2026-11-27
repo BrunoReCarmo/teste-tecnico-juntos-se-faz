@@ -41,15 +41,31 @@ export function isCheckoutResponse(value: unknown): value is CheckoutResponse {
   return isRecord(value) && isTransaction(value.transaction);
 }
 
-/** Fetches the authenticated user's transaction history via `GET /transactions`. */
-export function fetchTransactions(options: BaseApiRequestOptions = {}): Promise<TransactionsListResponse> {
-  return baseApi.get<TransactionsListResponse>(PaymentEndpoint.TRANSACTIONS, {
+/** Fetches the authenticated user's paginated transaction history via `GET /transactions`. */
+export function fetchTransactions(
+  page = 1,
+  limit = 5,
+  options: BaseApiRequestOptions = {},
+): Promise<TransactionsListResponse> {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  return baseApi.get<TransactionsListResponse>(`${PaymentEndpoint.TRANSACTIONS}?${query.toString()}`, {
     ...options,
     validate: isTransactionsListResponse,
   });
 }
 
-/** Submits a checkout order via `POST /checkout`. */
+/** Fetches a single transaction by ID via `GET /transactions/:id` for async payment status polling. */
+export function fetchTransactionById(
+  id: string,
+  options: BaseApiRequestOptions = {},
+): Promise<CheckoutResponse> {
+  return baseApi.get<CheckoutResponse>(`${PaymentEndpoint.TRANSACTIONS}/${encodeURIComponent(id)}`, {
+    ...options,
+    validate: isCheckoutResponse,
+  });
+}
+
+/** Submits a checkout order via `POST /checkout` (`202 Accepted` async queue). */
 export function postCheckout(
   payload: CheckoutRequest,
   options: BaseApiRequestOptions = {},

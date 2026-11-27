@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { Pool } from 'pg';
 import { PRODUCTS_SEED_DATA } from '@/config/products.seed-data';
 

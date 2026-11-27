@@ -1,6 +1,6 @@
 import type { ChangeEvent, FormEvent } from 'react';
-import type { RegisterFieldErrors } from '@/api/useRegister/mutation/props';
-import type { RegisterRequest, RegisterResponse } from '@/api/useRegister/props';
+import type { RegisterResponse } from '@/api/useRegister/props';
+import type { RegisterFormErrors, RegisterFormValues } from '@/utils/validateRegister';
 
 /** Options accepted by the `useRegisterForm` hook. */
 export interface UseRegisterFormOptions {
@@ -12,10 +12,10 @@ export interface UseRegisterFormOptions {
 
 /** Form state and event handlers returned by `useRegisterForm`. */
 export interface UseRegisterFormResult {
-  /** Controlled values for `name`, `email`, and `password`. */
-  readonly values: RegisterRequest;
+  /** Controlled values for `name`, `email`, `password`, and `confirmPassword`. */
+  readonly values: RegisterFormValues;
   /** Visible field-level validation errors. */
-  readonly errors: RegisterFieldErrors;
+  readonly errors: RegisterFormErrors;
   /** Form-level error message (e.g. duplicate email or network error). */
   readonly formError: string | null;
   /** Whether the registration request is currently in flight. */

@@ -1,31 +1,9 @@
 services:
-  server:
-    build:
-      context: ./server
-      dockerfile: Dockerfile
-    container_name: juntos-se-faz-server
-    ports:
-      - "3333:3333"
-    environment:
-      NODE_ENV: development
-      PORT: 3333
-      CORS_ORIGIN: http://localhost:3000
-      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-only-refresh-secret-change-me}
-      JWT_EXPIRES_IN_SECONDS: ${JWT_EXPIRES_IN_SECONDS:-900}
-      JWT_REFRESH_EXPIRES_IN_SECONDS: ${JWT_REFRESH_EXPIRES_IN_SECONDS:-604800}
-      # Descomente abaixo (e suba com `--profile db`) para conectar no PostgreSQL:
-      # DATABASE_URL: postgres://postgres:postgres@postgres:5432/juntos_se_faz
-    volumes:
-      - ./server/mocks/users.json:/app/mocks/users.json:ro
-
   postgres:
     image: postgres:16-alpine
     container_name: juntos-se-faz-postgres
-    profiles:
-      - db
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
@@ -33,6 +11,53 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./server/database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-juntos_se_faz}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: juntos-se-faz-server
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3333}:3333"
+    env_file:
+      - path: ./server/.env
+        required: false
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3333
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-only-refresh-secret-change-me}
+      JWT_EXPIRES_IN_SECONDS: ${JWT_EXPIRES_IN_SECONDS:-900}
+      JWT_REFRESH_EXPIRES_IN_SECONDS: ${JWT_REFRESH_EXPIRES_IN_SECONDS:-604800}
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-juntos_se_faz}
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3333}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    container_name: juntos-se-faz-client
+    depends_on:
+      - server
+    ports:
+      - "${CLIENT_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      INTERNAL_API_URL: http://server:3333
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3333}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
 
 volumes:
   postgres_data:

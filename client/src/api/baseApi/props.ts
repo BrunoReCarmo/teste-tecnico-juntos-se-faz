@@ -63,6 +63,22 @@ export interface BaseApiCallOptions<TResponse> extends BaseApiRequestOptions {
   readonly validate: (data: unknown) => data is TResponse;
 }
 
+/** Standardized pagination metadata returned by paginated list endpoints. */
+export interface PaginationMeta {
+  /** Current 1-based page number. */
+  readonly page: number;
+  /** Maximum number of items returned per page. */
+  readonly limit: number;
+  /** Total number of matching items across all pages. */
+  readonly total: number;
+  /** Total number of available pages. */
+  readonly totalPages: number;
+  /** Whether a next page exists. */
+  readonly hasNext: boolean;
+  /** Whether a previous page exists. */
+  readonly hasPrev: boolean;
+}
+
 /** Internal Axios request config extended with a single-retry flag for token refresh. */
 export interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   /** Indicates whether the request has already been retried after a token refresh attempt. */

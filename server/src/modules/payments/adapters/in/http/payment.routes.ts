@@ -11,6 +11,7 @@ export function createPaymentsRouter(controller: PaymentController, tokenService
   const protectedRoute = requireAuth(tokenService);
 
   router.get(TRANSACTIONS_ROUTE, protectedRoute, controller.listTransactions);
+  router.get(`${TRANSACTIONS_ROUTE}/:id`, protectedRoute, controller.getTransaction);
   router.post(CHECKOUT_ROUTE, protectedRoute, controller.checkout);
 
   return router;

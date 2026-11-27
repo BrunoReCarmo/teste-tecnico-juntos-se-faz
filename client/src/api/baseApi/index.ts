@@ -28,6 +28,7 @@ export type {
   ApiFieldError,
   BaseApiCallOptions,
   BaseApiRequestOptions,
+  PaginationMeta,
 } from './props';
 
 function buildRequestConfig(

@@ -15,13 +15,16 @@ export type { UseProductsOptions } from './props';
 
 /** React Query hook to list and filter store products. */
 export function useProducts(options: UseProductsOptions = {}) {
-  const { category, search, baseUrl } = options;
+  const { category, search, page, limit, baseUrl } = options;
 
-  const queryKey = useMemo(() => ProductQueryKeys.list(category, search), [category, search]);
+  const queryKey = useMemo(
+    () => ProductQueryKeys.list(category, search, page, limit),
+    [category, search, page, limit],
+  );
 
   return useQuery<ProductsListResponse, ApiError>({
     queryKey,
-    queryFn: ({ signal }) => fetchProducts({ category, search, baseUrl, signal }),
+    queryFn: ({ signal }) => fetchProducts({ category, search, page, limit, baseUrl, signal }),
   });
 }
 

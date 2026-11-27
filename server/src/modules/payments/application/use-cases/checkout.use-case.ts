@@ -4,7 +4,7 @@ import type {
   TransactionItem,
   TransactionModel,
 } from '@/modules/payments/domain/models/payment.model';
-import type { PaymentGatewayPort } from '@/modules/payments/domain/ports/payment-gateway.port';
+import type { PaymentQueuePort } from '@/modules/payments/domain/ports/payment-queue.port';
 import type { TransactionRepository } from '@/modules/payments/domain/ports/transaction-repository.port';
 import { OutOfStockError, ProductNotFoundError } from '@/modules/products/domain/errors/product.errors';
 import type { ProductRepository } from '@/modules/products/domain/ports/product-repository.port';
@@ -12,16 +12,22 @@ import type { ProductRepository } from '@/modules/products/domain/ports/product-
 export class CheckoutUseCase {
   constructor(
     private readonly products: ProductRepository,
-    private readonly gateway: PaymentGatewayPort,
+    private readonly paymentQueue: PaymentQueuePort,
     private readonly transactions: TransactionRepository,
   ) {}
 
   async execute(command: CheckoutCommand): Promise<TransactionModel> {
+    // Batch parallel lookup para minimizar latência (evita N+1).
+    const loadedProducts = await Promise.all(
+      command.items.map((item) => this.products.findById(item.productId)),
+    );
+
     const resolvedItems: TransactionItem[] = [];
     let amountCents = 0;
 
-    for (const item of command.items) {
-      const product = await this.products.findById(item.productId);
+    for (let i = 0; i < command.items.length; i += 1) {
+      const item = command.items[i];
+      const product = loadedProducts[i];
       if (product === null || !product.isActive) {
         throw new ProductNotFoundError();
       }
@@ -39,25 +45,31 @@ export class CheckoutUseCase {
       amountCents += model.priceCents * item.quantity;
     }
 
-    const charge = await this.gateway.charge({
+    const transactionId = randomUUID();
+    const pendingTransaction: TransactionModel = {
+      id: transactionId,
       userId: command.userId,
-      amountCents,
-      currency: 'BRL',
-      items: resolvedItems,
-    });
-
-    const transaction: TransactionModel = {
-      id: randomUUID(),
-      userId: command.userId,
-      externalRef: charge.externalRef,
-      status: charge.status,
+      externalRef: `PENDING-${transactionId.slice(0, 8).toUpperCase()}`,
+      status: 'PENDING',
+      paymentMethod: command.paymentMethod,
       amountCents,
       currency: 'BRL',
       items: resolvedItems,
       createdAt: new Date().toISOString(),
     };
 
-    await this.transactions.save(transaction);
-    return transaction;
+    await this.transactions.save(pendingTransaction);
+
+    // Enfileira o pagamento para processamento assíncrono (baixa latência na resposta HTTP).
+    await this.paymentQueue.enqueue({
+      transactionId,
+      userId: command.userId,
+      amountCents,
+      currency: 'BRL',
+      paymentMethod: command.paymentMethod,
+      items: resolvedItems,
+    });
+
+    return pendingTransaction;
   }
 }

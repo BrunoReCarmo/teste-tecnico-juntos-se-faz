@@ -1,0 +1,38 @@
+@use '../../styles/variables' as *;
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $espaco-2;
+  padding-top: $espaco-2;
+}
+
+.button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 $espaco-3;
+  border-radius: $raio-sm;
+  border: 1px solid $cor-borda;
+  background: $cor-superficie;
+  color: $cor-texto;
+  font-size: $fonte-tamanho-xs;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color $transicao, background $transicao, color $transicao;
+
+  &:hover:not(:disabled) {
+    border-color: $cor-primaria;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.active {
+  background: $cor-primaria;
+  color: $cor-primaria-contraste;
+  border-color: $cor-primaria;
+}

@@ -70,13 +70,19 @@ export function isValidateCartItemResponse(value: unknown): value is ValidateCar
 
 /** Consulta o catálogo de produtos no servidor via `GET /products`. */
 export function fetchProducts(params: FetchProductsParams = {}): Promise<ProductsListResponse> {
-  const { category, search, ...options } = params;
+  const { category, search, page, limit, ...options } = params;
   const query = new URLSearchParams();
   if (category !== undefined && category !== ProductCategory.ALL) {
     query.set('category', category);
   }
   if (search !== undefined && search.trim().length > 0) {
     query.set('q', search.trim());
+  }
+  if (page !== undefined) {
+    query.set('page', String(page));
+  }
+  if (limit !== undefined) {
+    query.set('limit', String(limit));
   }
   const suffix = query.toString().length > 0 ? `?${query.toString()}` : '';
 

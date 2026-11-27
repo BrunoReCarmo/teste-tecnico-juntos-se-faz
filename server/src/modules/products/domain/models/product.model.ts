@@ -34,6 +34,8 @@ export interface ProductModel {
 export interface ProductFilter {
   readonly category?: ProductCategory;
   readonly search?: string;
+  readonly page?: number;
+  readonly limit?: number;
 }
 
 export interface ValidateCartItemCommand {

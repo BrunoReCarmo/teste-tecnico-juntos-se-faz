@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useProducts, type Product } from '@/api/useProducts';
 import CategoryGrid from '@/components/CategoryGrid';
 import Footer from '@/components/Footer';
+import Pagination from '@/components/Pagination';
 import ProductCard from '@/components/ProductCard';
 import ProductDetailPanel from '@/components/ProductDetailPanel';
 import StoreSeoSection from '@/components/StoreSeoSection';
@@ -36,9 +37,10 @@ function HomeContent() {
   const searchParams = useSearchParams();
 
   const category = useMemo(() => parseCategoryParam(searchParams.get('category')), [searchParams]);
+  const [page, setPage] = useState(1);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
-  const { data, isLoading, isError } = useProducts({ category });
+  const { data, isLoading, isError } = useProducts({ category, page, limit: 6 });
   const { addItem, validatingProductId } = useCart();
 
   const products = useMemo<readonly Product[]>(() => data?.products ?? [], [data]);
@@ -87,7 +89,7 @@ function HomeContent() {
             <h2 className={styles.productsTitle}>{t('store.productsSectionTitle')}</h2>
             {!isLoading && !isError && (
               <span className={styles.productsCount}>
-                {t('store.productsCount', { count: products.length })}
+                {t('store.productsCount', { count: data?.pagination?.total ?? products.length })}
               </span>
             )}
           </div>
@@ -101,18 +103,25 @@ function HomeContent() {
           ) : products.length === 0 ? (
             <p className={styles.stateMessage}>{t('store.emptyCatalog')}</p>
           ) : (
-            <div className={styles.grid}>
-              {products.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  isSelected={selectedProduct?.id === product.id}
-                  isAdding={validatingProductId === product.id}
-                  onSelect={handleSelectProduct}
-                  onAddToCart={handleAddToCart}
-                />
-              ))}
-            </div>
+            <>
+              <div className={styles.grid}>
+                {products.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isSelected={selectedProduct?.id === product.id}
+                    isAdding={validatingProductId === product.id}
+                    onSelect={handleSelectProduct}
+                    onAddToCart={handleAddToCart}
+                  />
+                ))}
+              </div>
+              <Pagination
+                page={data?.pagination?.page ?? page}
+                totalPages={data?.pagination?.totalPages ?? 1}
+                onPageChange={setPage}
+              />
+            </>
           )}
         </section>
 

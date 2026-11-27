@@ -4,9 +4,12 @@ import { I18nNamespace } from '@/enum';
 import i18n from '@/i18n';
 import { EMAIL_PATTERN } from '@/utils/validateLogin';
 
-/** Client-side validator for the registration form (mirrors server rules). */
-export function validateRegister(values: RegisterRequest): RegisterFieldErrors {
-  const errors: RegisterFieldErrors = {};
+export type RegisterFormValues = RegisterRequest & { readonly confirmPassword: string };
+export type RegisterFormErrors = RegisterFieldErrors & { confirmPassword?: string };
+
+/** Client-side validator for the registration form (mirrors server rules + password confirmation). */
+export function validateRegister(values: RegisterFormValues): RegisterFormErrors {
+  const errors: RegisterFormErrors = {};
   const name = values.name.trim();
   const email = values.email.trim();
 
@@ -28,9 +31,13 @@ export function validateRegister(values: RegisterRequest): RegisterFieldErrors {
     errors.password = i18n.t('validation.passwordMinLength', { ns: I18nNamespace.AUTH });
   }
 
+  if (values.confirmPassword !== values.password) {
+    errors.confirmPassword = i18n.t('validation.passwordMismatch', { ns: I18nNamespace.AUTH });
+  }
+
   return errors;
 }
 
-export function hasRegisterErrors(errors: RegisterFieldErrors): boolean {
+export function hasRegisterErrors(errors: RegisterFormErrors): boolean {
   return Object.keys(errors).length > 0;
 }

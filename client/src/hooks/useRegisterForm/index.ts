@@ -1,25 +1,28 @@
 import { useCallback, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useRegister } from '@/api/useRegister/mutation';
-import type { RegisterFieldErrors } from '@/api/useRegister/mutation/props';
-import type { RegisterRequest } from '@/api/useRegister/props';
 import { RegisterField } from '@/enum';
-import { hasRegisterErrors, validateRegister } from '@/utils/validateRegister';
+import {
+  hasRegisterErrors,
+  validateRegister,
+  type RegisterFormErrors,
+  type RegisterFormValues,
+} from '@/utils/validateRegister';
 import type { UseRegisterFormOptions, UseRegisterFormResult } from './props';
 
 export type { UseRegisterFormOptions, UseRegisterFormResult } from './props';
 
-const INITIAL_VALUES: RegisterRequest = { name: '', email: '', password: '' };
+const INITIAL_VALUES: RegisterFormValues = { name: '', email: '', password: '', confirmPassword: '' };
 
 /** Decoupled state and handlers for the user registration form. */
 export function useRegisterForm({ apiBaseUrl, onSuccess }: UseRegisterFormOptions = {}): UseRegisterFormResult {
-  const [values, setValues] = useState<RegisterRequest>(INITIAL_VALUES);
+  const [values, setValues] = useState<RegisterFormValues>(INITIAL_VALUES);
   const [submitted, setSubmitted] = useState(false);
 
   const { mutate, isPending, error, fieldErrors, reset } = useRegister({ baseUrl: apiBaseUrl, onSuccess });
 
   const clientErrors = useMemo(() => validateRegister(values), [values]);
 
-  const errors = useMemo<RegisterFieldErrors>(
+  const errors = useMemo<RegisterFormErrors>(
     () => ({ ...(submitted ? clientErrors : {}), ...fieldErrors }),
     [submitted, clientErrors, fieldErrors],
   );
@@ -32,7 +35,12 @@ export function useRegisterForm({ apiBaseUrl, onSuccess }: UseRegisterFormOption
   const handleChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
       const { name, value } = event.target;
-      if (name !== RegisterField.NAME && name !== RegisterField.EMAIL && name !== RegisterField.PASSWORD) {
+      if (
+        name !== RegisterField.NAME &&
+        name !== RegisterField.EMAIL &&
+        name !== RegisterField.PASSWORD &&
+        name !== RegisterField.CONFIRM_PASSWORD
+      ) {
         return;
       }
       setValues((current) => ({ ...current, [name]: value }));
@@ -48,7 +56,7 @@ export function useRegisterForm({ apiBaseUrl, onSuccess }: UseRegisterFormOption
       event.preventDefault();
       setSubmitted(true);
       if (!hasRegisterErrors(clientErrors)) {
-        mutate(values);
+        mutate({ name: values.name, email: values.email, password: values.password });
       }
     },
     [clientErrors, mutate, values],

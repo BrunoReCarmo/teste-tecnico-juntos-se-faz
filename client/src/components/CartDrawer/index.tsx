@@ -1,7 +1,7 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { useCheckout } from '@/api/useTransactions';
 import Button from '@/components/Button';
 import Modal from '@/components/Modal';
 import { I18nNamespace } from '@/enum';
@@ -12,6 +12,7 @@ import styles from './styles.module.scss';
 
 export default function CartDrawer() {
   const { t } = useTranslation(I18nNamespace.COMMON);
+  const router = useRouter();
   const { isAuthenticated, openLoginModal } = useAuth();
   const {
     items,
@@ -22,26 +23,15 @@ export default function CartDrawer() {
     addItem,
     decrementItem,
     removeItem,
-    clearCart,
   } = useCart();
-  const { mutateAsync: checkout, isPending: isCheckingOut } = useCheckout();
 
-  const handleCheckout = async () => {
+  const handleProceedToCheckout = () => {
+    closeCart();
     if (!isAuthenticated) {
-      closeCart();
       openLoginModal();
       return;
     }
-
-    try {
-      await checkout({
-        items: items.map(({ product, quantity }) => ({ productId: product.id, quantity })),
-      });
-      clearCart();
-      closeCart();
-    } catch {
-      // Error toast is already handled by useCheckout.
-    }
+    router.push('/checkout');
   };
 
   return (
@@ -98,12 +88,7 @@ export default function CartDrawer() {
               <strong className={styles.totalValue}>{formatPrice(totalPriceCents)}</strong>
             </div>
 
-            <Button
-              type="button"
-              loading={isCheckingOut}
-              loadingLabel={t('checkout.processing')}
-              onClick={() => void handleCheckout()}
-            >
+            <Button type="button" onClick={handleProceedToCheckout}>
               {isAuthenticated ? t('checkout.cta') : t('checkout.loginRequired')}
             </Button>
           </>

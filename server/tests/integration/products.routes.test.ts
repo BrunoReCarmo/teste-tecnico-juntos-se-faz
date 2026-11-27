@@ -21,9 +21,24 @@ describe('Products & Cart Stock Validation (integração)', () => {
     });
   });
 
-  it('GET /products retorna a lista de produtos mockados e suporta filtro por categoria/busca', async () => {
+  it('GET /products retorna a lista paginada de produtos e suporta filtro por categoria/busca', async () => {
     const allRes = await request(app).get('/products').expect(200);
     expect(allRes.body.products).toHaveLength(PRODUCTS_SEED_DATA.length);
+    expect(allRes.body.pagination).toMatchObject({
+      page: 1,
+      total: PRODUCTS_SEED_DATA.length,
+      hasPrev: false,
+    });
+
+    const pagedRes = await request(app).get('/products?page=2&limit=3').expect(200);
+    expect(pagedRes.body.products).toHaveLength(3);
+    expect(pagedRes.body.pagination).toMatchObject({
+      page: 2,
+      limit: 3,
+      total: PRODUCTS_SEED_DATA.length,
+      hasPrev: true,
+      hasNext: true,
+    });
 
     const audioRes = await request(app).get('/products?category=audio').expect(200);
     expect(audioRes.body.products.length).toBeGreaterThan(0);

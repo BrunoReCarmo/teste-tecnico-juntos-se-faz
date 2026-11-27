@@ -97,7 +97,7 @@ export const SEO_FALLBACK_PRODUCTS: readonly SeoProductSummary[] = [
   },
 ];
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
+const API_URL = process.env.INTERNAL_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
 
 /**
  * Cached server-side lookup for product SEO metadata (ISR with `cacheLife('hours')`).
