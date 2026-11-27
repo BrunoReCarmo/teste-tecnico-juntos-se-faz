@@ -61,6 +61,8 @@
   color: $cor-texto-suave;
   font-size: $fonte-tamanho-sm;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background $transicao, color $transicao, border-color $transicao;
 
@@ -323,6 +325,19 @@
     height: auto;
     overflow-y: visible;
     padding: $espaco-5 $espaco-4;
+  }
+
+  .tabs {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   .formGrid {

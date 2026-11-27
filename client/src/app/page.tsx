@@ -33,6 +33,7 @@ function HomeContent() {
   const category = useMemo(() => parseCategoryParam(searchParams.get('category')), [searchParams]);
   const [page, setPage] = useState(1);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
 
   const { data, isLoading, isError, error, refetch } = useProducts({ category, page, limit: CATALOG_PAGE_SIZE });
   const { addItem, validatingProductId } = useCart();
@@ -52,6 +53,11 @@ function HomeContent() {
 
   const handleSelectProduct = useCallback((product: Product) => {
     setSelectedProductId(product.id);
+    setIsMobileDetailOpen(true);
+  }, []);
+
+  const handleCloseMobileDetail = useCallback(() => {
+    setIsMobileDetailOpen(false);
   }, []);
 
   const handleAddToCart = useCallback(
@@ -139,6 +145,8 @@ function HomeContent() {
         product={selectedProduct}
         isAdding={selectedProduct !== null && validatingProductId === selectedProduct.id}
         onAddToCart={handleAddToCart}
+        isMobileOpen={isMobileDetailOpen}
+        onClose={handleCloseMobileDetail}
       />
     </div>
   );

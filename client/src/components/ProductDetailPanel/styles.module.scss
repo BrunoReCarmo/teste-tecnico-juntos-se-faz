@@ -184,13 +184,45 @@
   color: $cor-primaria-contraste;
 }
 
+.mobileModalHost {
+  display: none;
+}
+
+.mobileBody {
+  padding: $espaco-5;
+  display: flex;
+  flex-direction: column;
+  color: $cor-texto;
+
+  .header {
+    display: none;
+  }
+
+  .highlightCard {
+    background: $cor-fundo;
+    border: 1px solid $cor-borda;
+  }
+
+  .highlightIcon {
+    background: $cor-superficie;
+    color: $cor-texto;
+  }
+
+  .description {
+    color: $cor-texto-suave;
+  }
+
+  .detailLink {
+    color: $cor-texto;
+  }
+}
+
 @media (max-width: 1120px) {
   .panel {
-    position: static;
-    height: auto;
-    overflow-y: visible;
-    width: 100%;
-    border-left: none;
-    border-top: 1px solid $cor-borda;
+    display: none;
+  }
+
+  .mobileModalHost {
+    display: block;
   }
 }

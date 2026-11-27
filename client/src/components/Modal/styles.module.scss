@@ -20,6 +20,17 @@
   }
 }
 
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .backdrop {
   position: fixed;
   inset: 0;
@@ -37,32 +48,89 @@
 .dialog {
   position: relative;
   width: 100%;
-  max-width: 420px;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: $raio-lg;
+  background: $cor-superficie;
+  border: 1px solid $cor-borda;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+  overflow: hidden;
   animation: dialogPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.close {
-  position: absolute;
-  top: $espaco-3;
-  right: $espaco-3;
-  z-index: 1;
-  width: 32px;
-  height: 32px;
+.sizeSm {
+  max-width: 440px;
+}
+
+.sizeMd {
+  max-width: 540px;
+}
+
+.sizeLg {
+  max-width: 620px;
+}
+
+.sheetGrip {
+  display: none;
+}
+
+.sheetHandle {
+  width: 40px;
+  height: 4px;
+  border-radius: $raio-pill;
+  background: $cor-texto-suave;
+  opacity: 0.35;
+}
+
+.header {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $espaco-3;
+  padding: $espaco-4 $espaco-5;
+  border-bottom: 1px solid $cor-borda;
+  flex-shrink: 0;
+}
+
+.headerMeta {
+  display: flex;
+  align-items: center;
+  gap: $espaco-3;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.headerTitle {
+  font-size: $fonte-tamanho-md;
+  font-weight: 800;
+  color: $cor-texto;
+  line-height: 1.25;
+}
+
+.headerExtra {
+  display: inline-flex;
+  align-items: center;
+}
+
+.closeBtn,
+.floatingClose {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: $raio-sm;
-  background: transparent;
+  border-radius: $raio-pill;
+  background: $cor-fundo;
   color: $cor-texto-suave;
-  font-size: 1.25rem;
-  line-height: 1;
   cursor: pointer;
-  transition: color $transicao, background $transicao;
+  transition: color $transicao, background $transicao, transform $transicao;
 
   &:hover {
     color: $cor-texto;
-    background: $cor-fundo;
+    background: $cor-superficie-hover;
   }
 
   &:focus-visible {
@@ -71,9 +139,53 @@
   }
 }
 
+.floatingClose {
+  position: absolute;
+  top: $espaco-3;
+  right: $espaco-3;
+  z-index: 2;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .backdropMobileSheet {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .mobileSheet {
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 24px 24px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    animation: sheetSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    .sheetGrip {
+      display: flex;
+      justify-content: center;
+      padding: $espaco-3 0 $espaco-1;
+      flex-shrink: 0;
+    }
+
+    .header {
+      padding: $espaco-2 $espaco-5 $espaco-3;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .backdrop,
-  .dialog {
+  .dialog,
+  .mobileSheet {
     animation: none;
   }
 }

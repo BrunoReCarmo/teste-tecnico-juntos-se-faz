@@ -27,6 +27,7 @@ function CategoryDetailContent() {
     : ProductCategory.ALL;
 
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
   const { data, isLoading, isError, error, refetch } = useProducts({ category: activeCategory });
   const { addItem, validatingProductId } = useCart();
 
@@ -36,7 +37,11 @@ function CategoryDetailContent() {
     [products, selectedProductId],
   );
 
-  const handleSelectProduct = useCallback((product: Product) => setSelectedProductId(product.id), []);
+  const handleSelectProduct = useCallback((product: Product) => {
+    setSelectedProductId(product.id);
+    setIsMobileDetailOpen(true);
+  }, []);
+  const handleCloseMobileDetail = useCallback(() => setIsMobileDetailOpen(false), []);
   const handleAddToCart = useCallback((product: Product) => void addItem(product, 1), [addItem]);
 
   const breadcrumbItems = useMemo<readonly BreadcrumbItem[]>(
@@ -110,6 +115,8 @@ function CategoryDetailContent() {
         product={selectedProduct}
         isAdding={selectedProduct !== null && validatingProductId === selectedProduct.id}
         onAddToCart={handleAddToCart}
+        isMobileOpen={isMobileDetailOpen}
+        onClose={handleCloseMobileDetail}
       />
     </div>
   );

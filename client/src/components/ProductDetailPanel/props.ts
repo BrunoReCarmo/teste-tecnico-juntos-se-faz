@@ -8,6 +8,8 @@ export interface ProductDetailPanelProps {
   readonly isAdding: boolean;
   /** Callback invoked when the primary add-to-cart button is clicked. */
   readonly onAddToCart: (product: Product) => void;
+  /** Controls visibility of the bottom-sheet modal on mobile viewports (`<= 1120px`). */
+  readonly isMobileOpen?: boolean;
   /** Optional callback to dismiss the panel in responsive layouts. */
   readonly onClose?: () => void;
 }

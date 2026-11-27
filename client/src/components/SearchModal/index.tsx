@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProducts } from '@/api/useProducts';
+import Modal from '@/components/Modal';
 import { QUICK_CATEGORIES } from '@/constants';
 import { I18nNamespace } from '@/enum';
 import { formatPrice } from '@/utils/formatPrice';
@@ -19,39 +20,25 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const products = data?.products ?? [];
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
+    if (isOpen) {
+      inputRef.current?.focus();
     }
-    inputRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) {
-    return null;
-  }
+  }, [isOpen]);
 
   const handleClose = () => {
     setQuery('');
     onClose();
   };
 
-  const handleBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) {
-      handleClose();
-    }
-  };
-
   return (
-    <div className={styles.backdrop} onClick={handleBackdropClick}>
-      <div className={styles.dialog} role="dialog" aria-modal="true" aria-label={t('store.searchAriaLabel')}>
-        <div className={styles.inputBar}>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      ariaLabel={t('store.searchAriaLabel')}
+      size="lg"
+      hideHeader
+    >
+      <div className={styles.inputBar}>
           <svg
             className={styles.searchIcon}
             width="20"
@@ -121,7 +108,6 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

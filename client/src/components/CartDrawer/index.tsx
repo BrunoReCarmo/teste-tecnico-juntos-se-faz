@@ -35,10 +35,8 @@ export default function CartDrawer() {
   };
 
   return (
-    <Modal isOpen={isCartOpen} onClose={closeCart} ariaLabel={t('cart.title')}>
+    <Modal isOpen={isCartOpen} onClose={closeCart} ariaLabel={t('cart.title')} title={t('cart.title')} size="md">
       <section className={styles.drawer}>
-        <h2 className={styles.title}>{t('cart.title')}</h2>
-
         {items.length === 0 ? (
           <p className={styles.empty}>{t('cart.empty')}</p>
         ) : (
