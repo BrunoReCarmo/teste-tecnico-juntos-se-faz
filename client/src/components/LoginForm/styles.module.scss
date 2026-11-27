@@ -1,0 +1,46 @@
+@use '../../styles/variables' as *;
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: $espaco-8;
+  background: $cor-superficie;
+  border: 1px solid $cor-borda;
+  border-radius: $raio-lg;
+  box-shadow: $sombra-card;
+}
+
+.title {
+  font-size: $fonte-tamanho-lg;
+  color: $cor-texto;
+}
+
+.subtitle {
+  margin-top: $espaco-1;
+  font-size: $fonte-tamanho-sm;
+  color: $cor-texto-suave;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-4;
+  margin-top: $espaco-6;
+}
+
+.formError {
+  padding: $espaco-3;
+  font-size: $fonte-tamanho-sm;
+  color: $cor-erro;
+  background: $cor-erro-fundo;
+  border-radius: $raio-sm;
+}
+
+.success {
+  margin-top: $espaco-4;
+  padding: $espaco-3;
+  font-size: $fonte-tamanho-sm;
+  color: $cor-sucesso;
+  background: $cor-sucesso-fundo;
+  border-radius: $raio-sm;
+}

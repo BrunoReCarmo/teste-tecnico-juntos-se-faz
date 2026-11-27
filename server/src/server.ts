@@ -1,19 +1,47 @@
+import { Pool } from 'pg';
+import { createApp } from '@/app';
+import { loadEnv, type Env } from '@/config/env';
+import { loadMockUsers } from '@/config/mock-users';
+import { BcryptPasswordHasher } from '@/modules/auth/adapters/out/crypto/bcrypt-password-hasher';
+import { InMemoryUserRepository } from '@/modules/auth/adapters/out/persistence/in-memory-user.repository';
+import { PostgresUserRepository } from '@/modules/auth/adapters/out/persistence/postgres-user.repository';
+import { createPgSqlClient } from '@/modules/auth/adapters/out/persistence/sql-client';
+import { JwtTokenService } from '@/modules/auth/adapters/out/token/jwt-token-service';
+import type { PasswordHasher } from '@/modules/auth/domain/ports/password-hasher.port';
+import type { UserRepository } from '@/modules/auth/domain/ports/user-repository.port';
 
-import express from 'express'
+async function buildUserRepository(env: Env, hasher: PasswordHasher): Promise<UserRepository> {
+  if (env.databaseUrl !== undefined) {
+    return new PostgresUserRepository(createPgSqlClient(new Pool({ connectionString: env.databaseUrl })));
+  }
 
-import { Router, Request, Response } from 'express';
+  const users = await loadMockUsers(hasher);
+  console.warn(
+    `[server] DATABASE_URL não definida: usando repositório em memória com ${users.length} usuário(s) de mocks/users.json.`,
+  );
 
-const app = express();
+  return new InMemoryUserRepository(users);
+}
 
-const route = Router()
+async function bootstrap(): Promise<void> {
+  const env = loadEnv();
+  const passwordHasher = new BcryptPasswordHasher(env.bcryptSaltRounds);
 
-app.use(express.json())
+  const app = createApp({
+    corsOrigin: env.corsOrigin,
+    auth: {
+      userRepository: await buildUserRepository(env, passwordHasher),
+      passwordHasher,
+      tokenService: new JwtTokenService(env.jwtSecret, env.jwtExpiresInSeconds),
+    },
+  });
 
-route.get('/', (req: Request, res: Response) => {
-    res.json({ message: 'hello world with Typescript' })
-})
+  app.listen(env.port, () => {
+    console.log(`[server] rodando na porta ${env.port}`);
+  });
+}
 
-app.use(route)
-
-
-app.listen(3333, () => 'server running on port 3333')
+bootstrap().catch((error: unknown) => {
+  console.error('[server] falha ao iniciar', error);
+  process.exit(1);
+});

@@ -1,0 +1,49 @@
+@use '../../styles/variables' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-1;
+}
+
+.label {
+  font-size: $fonte-tamanho-sm;
+  font-weight: 600;
+  color: $cor-texto;
+}
+
+.input {
+  width: 100%;
+  padding: $espaco-3 $espaco-4;
+  font-size: $fonte-tamanho-md;
+  color: $cor-texto;
+  background: $cor-superficie;
+  border: 1px solid $cor-borda;
+  border-radius: $raio-sm;
+  transition: border-color $transicao, box-shadow $transicao;
+
+  &:focus {
+    outline: none;
+    border-color: $cor-primaria;
+    box-shadow: 0 0 0 3px $cor-foco;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.inputError {
+  border-color: $cor-erro;
+
+  &:focus {
+    border-color: $cor-erro;
+    box-shadow: 0 0 0 3px rgba($cor-erro, 0.2);
+  }
+}
+
+.error {
+  font-size: $fonte-tamanho-sm;
+  color: $cor-erro;
+}

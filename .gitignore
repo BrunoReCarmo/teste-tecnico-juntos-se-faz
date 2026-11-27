@@ -9,6 +9,9 @@ client/node_modules
 .env.*
 !.env.example
 
+# Local mock data
+server/mocks/users.json
+
 # Build outputs - Next.js
 .next/
 out/

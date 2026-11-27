@@ -1,0 +1,16 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "name": "Usuário Demo",
+    "email": "demo@teste.com",
+    "password": "Senha@123",
+    "isActive": true
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "name": "Usuário Inativo",
+    "email": "inativo@teste.com",
+    "password": "Senha@123",
+    "isActive": false
+  }
+]

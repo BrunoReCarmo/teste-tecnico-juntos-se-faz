@@ -1,0 +1,93 @@
+@use '../../styles/variables' as *;
+
+.container {
+  position: fixed;
+  top: $espaco-4;
+  right: $espaco-4;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-2;
+  width: min(360px, calc(100vw - #{$espaco-8}));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $espaco-3;
+  padding: $espaco-3 $espaco-4;
+  border-radius: $raio-md;
+  border: 1px solid $cor-borda;
+  border-left-width: 4px;
+  background: $cor-superficie;
+  box-shadow: $sombra-card;
+}
+
+.success {
+  border-left-color: $cor-sucesso;
+  background: $cor-sucesso-fundo;
+
+  .title {
+    color: $cor-sucesso;
+  }
+}
+
+.error {
+  border-left-color: $cor-erro;
+  background: $cor-erro-fundo;
+
+  .title {
+    color: $cor-erro;
+  }
+}
+
+.warning {
+  border-left-color: $cor-aviso;
+  background: $cor-aviso-fundo;
+
+  .title {
+    color: $cor-aviso;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-1;
+  min-width: 0;
+}
+
+.title {
+  font-size: $fonte-tamanho-sm;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.subtitle {
+  font-size: $fonte-tamanho-sm;
+  color: $cor-texto;
+  line-height: 1.4;
+}
+
+.close {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: $cor-texto-suave;
+  font-size: $fonte-tamanho-md;
+  line-height: 1;
+  cursor: pointer;
+  padding: $espaco-1;
+  border-radius: $raio-sm;
+  transition: color $transicao;
+
+  &:hover {
+    color: $cor-texto;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px $cor-foco;
+  }
+}

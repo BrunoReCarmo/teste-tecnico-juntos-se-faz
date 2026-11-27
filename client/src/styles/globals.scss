@@ -1,0 +1,43 @@
+@use './variables' as *;
+
+:root {
+  --cor-primaria: #{$cor-primaria};
+  --cor-fundo: #{$cor-fundo};
+  --cor-superficie: #{$cor-superficie};
+  --cor-texto: #{$cor-texto};
+  --cor-erro: #{$cor-erro};
+  --cor-sucesso: #{$cor-sucesso};
+  --cor-aviso: #{$cor-aviso};
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  height: 100%;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  font-family: $fonte-base;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

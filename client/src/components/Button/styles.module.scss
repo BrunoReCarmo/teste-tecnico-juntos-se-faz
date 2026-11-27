@@ -1,0 +1,28 @@
+@use '../../styles/variables' as *;
+
+.button {
+  width: 100%;
+  padding: $espaco-3 $espaco-4;
+  font-size: $fonte-tamanho-md;
+  font-weight: 600;
+  color: $cor-primaria-contraste;
+  background: $cor-primaria;
+  border: none;
+  border-radius: $raio-sm;
+  cursor: pointer;
+  transition: background $transicao, box-shadow $transicao;
+
+  &:hover:not(:disabled) {
+    background: $cor-primaria-hover;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px $cor-foco;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
