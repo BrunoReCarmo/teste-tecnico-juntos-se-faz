@@ -4,6 +4,7 @@ export interface PaymentGatewayEnv {
   readonly pagsmileApiUrl: string | undefined;
   readonly pagsmileAppId: string | undefined;
   readonly pagsmileSecurityKey: string | undefined;
+  readonly sandboxMode: boolean;
 }
 
 export interface Env {
@@ -64,6 +65,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
       pagsmileApiUrl: readOptional(source, 'PAGSMILE_API_URL'),
       pagsmileAppId: readOptional(source, 'PAGSMILE_APP_ID'),
       pagsmileSecurityKey: readOptional(source, 'PAGSMILE_SECURITY_KEY'),
+      sandboxMode: nodeEnv !== 'production' && source.PAYMENT_SANDBOX_MODE === 'true',
     },
   };
 }

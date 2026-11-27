@@ -39,6 +39,8 @@ export const ptBRMessages: Readonly<Record<MessageKey, string>> = {
   // Pagamentos
   [MessageKey.PAYMENT_ITEMS_REQUIRED]: 'Informe ao menos um item para finalizar a compra.',
   [MessageKey.PAYMENT_FAILED]: 'Não foi possível processar o pagamento no momento. Tente novamente.',
+  [MessageKey.PAYMENT_GATEWAY_UNAVAILABLE]:
+    'O serviço de pagamentos está indisponível no momento. Tente novamente em alguns instantes.',
   [MessageKey.PAYMENT_METHOD_INVALID]: 'Selecione uma forma de pagamento válida (Pix, Cartão ou Boleto).',
   [MessageKey.PAYMENT_SHIPPING_NAME_REQUIRED]: 'Informe o nome completo do destinatário.',
   [MessageKey.PAYMENT_SHIPPING_CPF_INVALID]: 'Informe um CPF válido com 11 dígitos.',

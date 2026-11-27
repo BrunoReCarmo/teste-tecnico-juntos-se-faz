@@ -28,6 +28,8 @@ export interface Transaction {
   readonly currency: string;
   /** Purchased items included in the transaction. */
   readonly items: readonly TransactionItem[];
+  /** Optional human-readable reason populated when `status` is `FAILED`. */
+  readonly failureReason?: string;
   /** ISO-8601 creation timestamp. */
   readonly createdAt: string;
 }

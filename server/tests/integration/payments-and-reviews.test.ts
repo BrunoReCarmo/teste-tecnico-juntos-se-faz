@@ -4,9 +4,14 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '@/app';
 import { PRODUCTS_SEED_DATA } from '@/config/products.seed-data';
 import { InMemoryUserRepository } from '@/modules/auth/adapters/out/persistence/in-memory-user.repository';
+import { JuntosSeFazGateway } from '@/modules/payments/adapters/out/gateways/juntos-se-faz.gateway';
+import { PagsmileGateway } from '@/modules/payments/adapters/out/gateways/pagsmile.gateway';
 import { ResilientPaymentGateway } from '@/modules/payments/adapters/out/gateways/resilient-payment.gateway';
 import { InMemoryTransactionRepository } from '@/modules/payments/adapters/out/persistence/in-memory-transaction.repository';
-import { PaymentFailedError } from '@/modules/payments/domain/errors/payment.errors';
+import {
+  PaymentFailedError,
+  PaymentGatewayUnavailableError,
+} from '@/modules/payments/domain/errors/payment.errors';
 import type { PaymentGatewayPort } from '@/modules/payments/domain/ports/payment-gateway.port';
 import { InMemoryProductRepository } from '@/modules/products/adapters/out/persistence/in-memory-product.repository';
 import { FakePasswordHasher, FakeTokenService, makeUser, VALID_PASSWORD } from '../fakes';
@@ -58,6 +63,24 @@ describe('ResilientPaymentGateway (primary -> fallback)', () => {
       PaymentFailedError,
     );
   });
+
+  it('recusa silenciosamente aprovar quando nenhum gateway possui URL/credenciais e sandboxMode está desativado', async () => {
+    const primary = new JuntosSeFazGateway({ apiUrl: undefined, apiKey: undefined });
+    const fallback = new PagsmileGateway({ apiUrl: undefined, appId: undefined, securityKey: undefined });
+
+    await expect(new ResilientPaymentGateway(primary, fallback).charge(sampleCharge)).rejects.toBeInstanceOf(
+      PaymentGatewayUnavailableError,
+    );
+  });
+
+  it('aprova em modo sandbox explícito quando nenhum gateway está configurado', async () => {
+    const primary = new JuntosSeFazGateway({ apiUrl: undefined, apiKey: undefined });
+    const fallback = new PagsmileGateway({ apiUrl: undefined, appId: undefined, securityKey: undefined });
+
+    const result = await new ResilientPaymentGateway(primary, fallback, { sandboxMode: true }).charge(sampleCharge);
+    expect(result.status).toBe('APPROVED');
+    expect(result.externalRef).toMatch(/^TX-SANDBOX-/);
+  });
 });
 
 describe('Product Detail, Reviews, Transactions & Checkout (integração)', () => {
@@ -74,6 +97,9 @@ describe('Product Detail, Reviews, Transactions & Checkout (integração)', () =
       },
       productRepository: new InMemoryProductRepository(),
       transactionRepository: new InMemoryTransactionRepository([]),
+      paymentGateway: {
+        charge: async () => ({ externalRef: 'TX-TEST-001', status: 'APPROVED' }),
+      },
     });
 
     const loginRes = await request(app)

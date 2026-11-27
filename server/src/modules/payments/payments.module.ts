@@ -43,6 +43,7 @@ export function createPaymentsModule(deps: PaymentsModuleDependencies): { readon
         appId: deps.paymentEnv?.pagsmileAppId,
         securityKey: deps.paymentEnv?.pagsmileSecurityKey,
       }),
+      { sandboxMode: deps.paymentEnv?.sandboxMode ?? false },
     );
   const queue = deps.paymentQueue ?? new InMemoryPaymentQueue(gateway, transactions, eventBus);
 

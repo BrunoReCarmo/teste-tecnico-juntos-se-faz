@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCheckout, useTransactionStatus } from '@/api/useTransactions';
+import { useViaCep } from '@/api/useViaCep';
 import Breadcrumb from '@/components/Breadcrumb';
 import type { BreadcrumbItem } from '@/components/Breadcrumb/props';
 import Button from '@/components/Button';
@@ -13,6 +14,7 @@ import TextField from '@/components/TextField';
 import { I18nNamespace, PaymentMethod, TransactionStatus } from '@/enum';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
+import { useNotificationService } from '@/hooks/useNotificationService';
 import { formatPrice } from '@/utils/formatPrice';
 import {
   maskCardNumber,
@@ -52,6 +54,7 @@ export default function CheckoutPage() {
   const { t } = useTranslation(I18nNamespace.COMMON);
   const { user, isAuthenticated, openLoginModal } = useAuth();
   const { items, totalPriceCents, clearCart } = useCart();
+  const notifications = useNotificationService();
 
   const [values, setValues] = useState<CheckoutFormValues>(() => ({
     ...INITIAL_FORM,
@@ -59,11 +62,27 @@ export default function CheckoutPage() {
   }));
   const [submitted, setSubmitted] = useState(false);
   const [trackedTxId, setTrackedTxId] = useState<string | null>(null);
+  const handledTxRef = useRef<string | null>(null);
 
   const { mutateAsync: submitCheckout, isPending, error, fieldErrors, reset } = useCheckout();
-  const { data: trackedData } = useTransactionStatus(trackedTxId);
+  const { data: trackedData, isError: isTrackedError } = useTransactionStatus(trackedTxId);
+  const { data: cepAddress, isFetching: isFetchingCep, isError: isCepError } = useViaCep({ cep: values.cep });
 
-  const clientErrors = useMemo(() => validateCheckout(values), [values]);
+  // Valores efetivos: quando ViaCEP retorna dados, preenche automaticamente rua/bairro/cidade/UF.
+  const effectiveValues = useMemo<CheckoutFormValues>(() => {
+    if (cepAddress === undefined) {
+      return values;
+    }
+    return {
+      ...values,
+      street: cepAddress.street || values.street,
+      neighborhood: cepAddress.neighborhood || values.neighborhood,
+      city: cepAddress.city || values.city,
+      state: cepAddress.state || values.state,
+    };
+  }, [cepAddress, values]);
+
+  const clientErrors = useMemo(() => validateCheckout(effectiveValues), [effectiveValues]);
   const hasClientErrors = useMemo(() => Object.keys(clientErrors).length > 0, [clientErrors]);
 
   const visibleError = useCallback(
@@ -112,37 +131,36 @@ export default function CheckoutPage() {
       try {
         const res = await submitCheckout({
           items: items.map(({ product, quantity }) => ({ productId: product.id, quantity })),
-          paymentMethod: values.paymentMethod,
+          paymentMethod: effectiveValues.paymentMethod,
           shipping: {
-            fullName: values.fullName,
-            cpf: values.cpf,
-            cep: values.cep,
-            street: values.street,
-            number: values.number,
-            complement: values.complement || undefined,
-            neighborhood: values.neighborhood,
-            city: values.city,
-            state: values.state,
+            fullName: effectiveValues.fullName,
+            cpf: effectiveValues.cpf,
+            cep: effectiveValues.cep,
+            street: effectiveValues.street,
+            number: effectiveValues.number,
+            complement: effectiveValues.complement || undefined,
+            neighborhood: effectiveValues.neighborhood,
+            city: effectiveValues.city,
+            state: effectiveValues.state,
           },
-          ...(values.paymentMethod === PaymentMethod.CREDIT_CARD
+          ...(effectiveValues.paymentMethod === PaymentMethod.CREDIT_CARD
             ? {
                 card: {
-                  holderName: values.cardHolder,
-                  number: values.cardNumber,
-                  expiry: values.cardExpiry,
-                  cvv: values.cardCvv,
-                  installments: values.installments,
+                  holderName: effectiveValues.cardHolder,
+                  number: effectiveValues.cardNumber,
+                  expiry: effectiveValues.cardExpiry,
+                  cvv: effectiveValues.cardCvv,
+                  installments: effectiveValues.installments,
                 },
               }
             : {}),
         });
         setTrackedTxId(res.transaction.id);
-        clearCart();
       } catch {
         // Error toast & fieldErrors already handled by useCheckout.
       }
     },
-    [clearCart, hasClientErrors, isAuthenticated, items, openLoginModal, submitCheckout, values],
+    [effectiveValues, hasClientErrors, isAuthenticated, items, openLoginModal, submitCheckout],
   );
 
   const breadcrumbItems = useMemo<readonly BreadcrumbItem[]>(
@@ -150,7 +168,42 @@ export default function CheckoutPage() {
     [t],
   );
 
-  const trackedStatus = trackedData?.transaction.status ?? TransactionStatus.PENDING;
+  const trackedStatus = isTrackedError
+    ? TransactionStatus.FAILED
+    : (trackedData?.transaction.status ?? TransactionStatus.PENDING);
+
+  // Se o usuário já concluiu um pedido (carrinho foi limpo) e adicionou novos itens,
+  // volta automaticamente para o formulário de checkout em vez de mostrar o status antigo.
+  const showStatusCard =
+    trackedTxId !== null && !(trackedStatus === TransactionStatus.APPROVED && items.length > 0);
+
+  const handleResetCheckout = useCallback(() => {
+    setTrackedTxId(null);
+    handledTxRef.current = null;
+    reset();
+  }, [reset]);
+
+  useEffect(() => {
+    if (trackedTxId === null || handledTxRef.current === trackedTxId) {
+      return;
+    }
+    if (trackedStatus === TransactionStatus.APPROVED) {
+      handledTxRef.current = trackedTxId;
+      clearCart();
+      notifications.success({
+        title: t('checkout.statusApprovedTitle'),
+        subtitle: t('checkout.statusApprovedSubtitle', {
+          ref: trackedData?.transaction.externalRef ?? '',
+        }),
+      });
+    } else if (trackedStatus === TransactionStatus.FAILED) {
+      handledTxRef.current = trackedTxId;
+      notifications.error({
+        title: t('checkout.statusFailedTitle'),
+        subtitle: trackedData?.transaction.failureReason ?? t('checkout.errorTitle'),
+      });
+    }
+  }, [clearCart, notifications, t, trackedData, trackedStatus, trackedTxId]);
 
   return (
     <div className={styles.shell}>
@@ -161,7 +214,7 @@ export default function CheckoutPage() {
           <Breadcrumb items={breadcrumbItems} />
           <h1 className={styles.title}>{t('checkout.title')}</h1>
 
-          {trackedTxId !== null ? (
+          {showStatusCard ? (
             <section
               className={[
                 styles.statusCard,
@@ -185,15 +238,20 @@ export default function CheckoutPage() {
                       ref: trackedData?.transaction.externalRef ?? '',
                     })
                   : trackedStatus === TransactionStatus.FAILED
-                    ? error?.message ?? t('checkout.errorTitle')
+                    ? trackedData?.transaction.failureReason ?? error?.message ?? t('checkout.errorTitle')
                     : t('checkout.statusPendingSubtitle')}
               </p>
               <div className={styles.statusActions}>
                 <Link href="/account" className={styles.linkBtn}>
                   {t('checkout.viewOrdersCta')}
                 </Link>
+                {trackedStatus === TransactionStatus.APPROVED && (
+                  <Link href="/" className={styles.linkBtn}>
+                    {t('store.backToStore')}
+                  </Link>
+                )}
                 {trackedStatus === TransactionStatus.FAILED && (
-                  <Button type="button" onClick={() => setTrackedTxId(null)}>
+                  <Button type="button" onClick={handleResetCheckout} style={{ width: 'auto' }}>
                     {t('checkout.tryAgainCta')}
                   </Button>
                 )}
@@ -250,17 +308,26 @@ export default function CheckoutPage() {
                       name="cep"
                       label={t('checkout.fields.cep')}
                       placeholder="00000-000"
-                      value={values.cep}
+                      value={effectiveValues.cep}
                       onChange={handleChange}
-                      error={visibleError('cep', 'shipping.cep')}
+                      error={isCepError ? t('checkout.cepNotFound') : visibleError('cep', 'shipping.cep')}
                     />
+                    {isFetchingCep && (
+                      <p className={`${styles.methodDesc} ${styles.fullSpan}`}>{t('checkout.cepSearching')}</p>
+                    )}
+                    {cepAddress !== undefined && !isFetchingCep && (
+                      <p className={`${styles.freeShipping} ${styles.fullSpan}`} style={{ fontSize: '0.75rem' }}>
+                        {t('checkout.cepFilledHint')}
+                      </p>
+                    )}
                     <div className={styles.fullSpan}>
                       <TextField
                         id="checkout-street"
                         name="street"
                         label={t('checkout.fields.street')}
-                        value={values.street}
+                        value={effectiveValues.street}
                         onChange={handleChange}
+                        readOnly={Boolean(cepAddress?.street)}
                         error={visibleError('street', 'shipping.street')}
                       />
                     </div>
@@ -268,7 +335,7 @@ export default function CheckoutPage() {
                       id="checkout-number"
                       name="number"
                       label={t('checkout.fields.number')}
-                      value={values.number}
+                      value={effectiveValues.number}
                       onChange={handleChange}
                       error={visibleError('number', 'shipping.number')}
                     />
@@ -276,23 +343,25 @@ export default function CheckoutPage() {
                       id="checkout-complement"
                       name="complement"
                       label={t('checkout.fields.complement')}
-                      value={values.complement}
+                      value={effectiveValues.complement}
                       onChange={handleChange}
                     />
                     <TextField
                       id="checkout-neighborhood"
                       name="neighborhood"
                       label={t('checkout.fields.neighborhood')}
-                      value={values.neighborhood}
+                      value={effectiveValues.neighborhood}
                       onChange={handleChange}
+                      readOnly={Boolean(cepAddress?.neighborhood)}
                       error={visibleError('neighborhood', 'shipping.neighborhood')}
                     />
                     <TextField
                       id="checkout-city"
                       name="city"
                       label={t('checkout.fields.city')}
-                      value={values.city}
+                      value={effectiveValues.city}
                       onChange={handleChange}
+                      readOnly={Boolean(cepAddress?.city)}
                       error={visibleError('city', 'shipping.city')}
                     />
                     <TextField
@@ -300,8 +369,9 @@ export default function CheckoutPage() {
                       name="state"
                       label={t('checkout.fields.state')}
                       placeholder="SP"
-                      value={values.state}
+                      value={effectiveValues.state}
                       onChange={handleChange}
+                      readOnly={Boolean(cepAddress?.state)}
                       error={visibleError('state', 'shipping.state')}
                     />
                   </div>
