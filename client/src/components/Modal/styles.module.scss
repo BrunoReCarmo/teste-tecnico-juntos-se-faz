@@ -1,0 +1,49 @@
+@use '../../styles/variables' as *;
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $espaco-4;
+  background: rgba(31, 27, 46, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.close {
+  position: absolute;
+  top: $espaco-3;
+  right: $espaco-3;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: $raio-sm;
+  background: transparent;
+  color: $cor-texto-suave;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color $transicao, background $transicao;
+
+  &:hover {
+    color: $cor-texto;
+    background: $cor-fundo;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px $cor-foco;
+  }
+}

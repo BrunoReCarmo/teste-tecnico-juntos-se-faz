@@ -1,0 +1,35 @@
+@use '../../styles/variables' as *;
+
+.header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $espaco-4 $espaco-6;
+  background: $cor-superficie;
+  border-bottom: 1px solid $cor-borda;
+}
+
+.brand {
+  font-size: $fonte-tamanho-md;
+  font-weight: 700;
+  color: $cor-primaria;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $espaco-3;
+}
+
+.userName {
+  font-size: $fonte-tamanho-sm;
+  font-weight: 600;
+  color: $cor-texto;
+}
+
+.actionButton {
+  width: auto;
+  padding: $espaco-2 $espaco-4;
+  font-size: $fonte-tamanho-sm;
+}

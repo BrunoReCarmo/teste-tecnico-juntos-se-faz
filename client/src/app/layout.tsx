@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { Locale } from '@/enum';
 import { commonPtBR } from '@/i18n/locales/pt-BR/common';
+import AuthProvider from '@/providers/AuthProvider';
 import I18nProvider from '@/providers/I18nProvider';
 import NotificationProvider from '@/providers/NotificationProvider';
 import QueryProvider from '@/providers/QueryProvider';
@@ -28,7 +29,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body>
         <I18nProvider>
           <NotificationProvider>
-            <QueryProvider>{children}</QueryProvider>
+            <QueryProvider>
+              <AuthProvider>{children}</AuthProvider>
+            </QueryProvider>
           </NotificationProvider>
         </I18nProvider>
       </body>

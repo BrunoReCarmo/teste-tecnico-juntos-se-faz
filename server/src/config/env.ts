@@ -3,12 +3,15 @@ export interface Env {
   readonly nodeEnv: string;
   readonly jwtSecret: string;
   readonly jwtExpiresInSeconds: number;
+  readonly jwtRefreshSecret: string;
+  readonly jwtRefreshExpiresInSeconds: number;
   readonly bcryptSaltRounds: number;
   readonly databaseUrl: string | undefined;
   readonly corsOrigin: string;
 }
 
 const DEV_JWT_SECRET = 'dev-only-secret-change-me';
+const DEV_JWT_REFRESH_SECRET = 'dev-only-refresh-secret-change-me';
 
 function readInt(source: NodeJS.ProcessEnv, key: string, fallback: number): number {
   const raw = source[key];
@@ -25,16 +28,19 @@ function readInt(source: NodeJS.ProcessEnv, key: string, fallback: number): numb
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const nodeEnv = source.NODE_ENV ?? 'development';
   const jwtSecret = source.JWT_SECRET ?? DEV_JWT_SECRET;
+  const jwtRefreshSecret = source.JWT_REFRESH_SECRET ?? DEV_JWT_REFRESH_SECRET;
 
-  if (nodeEnv === 'production' && jwtSecret === DEV_JWT_SECRET) {
-    throw new Error('JWT_SECRET deve ser definido em produção.');
+  if (nodeEnv === 'production' && (jwtSecret === DEV_JWT_SECRET || jwtRefreshSecret === DEV_JWT_REFRESH_SECRET)) {
+    throw new Error('JWT_SECRET e JWT_REFRESH_SECRET devem ser definidos em produção.');
   }
 
   return {
     port: readInt(source, 'PORT', 3333),
     nodeEnv,
     jwtSecret,
-    jwtExpiresInSeconds: readInt(source, 'JWT_EXPIRES_IN_SECONDS', 3600),
+    jwtExpiresInSeconds: readInt(source, 'JWT_EXPIRES_IN_SECONDS', 900),
+    jwtRefreshSecret,
+    jwtRefreshExpiresInSeconds: readInt(source, 'JWT_REFRESH_EXPIRES_IN_SECONDS', 60 * 60 * 24 * 7),
     bcryptSaltRounds: readInt(source, 'BCRYPT_SALT_ROUNDS', 10),
     databaseUrl: source.DATABASE_URL?.trim() || undefined,
     corsOrigin: source.CORS_ORIGIN ?? 'http://localhost:3000',

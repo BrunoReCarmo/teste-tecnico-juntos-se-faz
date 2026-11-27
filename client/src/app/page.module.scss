@@ -3,7 +3,32 @@
 .page {
   flex: 1;
   display: flex;
+  flex-direction: column;
+}
+
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: $espaco-6;
+  gap: $espaco-4;
+  text-align: center;
+  padding: $espaco-8 $espaco-6;
+}
+
+.title {
+  font-size: $fonte-tamanho-lg;
+  color: $cor-texto;
+}
+
+.subtitle {
+  max-width: 480px;
+  font-size: $fonte-tamanho-md;
+  color: $cor-texto-suave;
+}
+
+.cta {
+  width: auto;
+  padding: $espaco-3 $espaco-6;
 }

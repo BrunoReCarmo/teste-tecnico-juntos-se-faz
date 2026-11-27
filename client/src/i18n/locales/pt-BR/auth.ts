@@ -21,5 +21,6 @@ export const authPtBR = {
     loginSuccessTitle: 'Login realizado com sucesso',
     loginSuccessSubtitle: 'Bem-vindo(a), {{name}}!',
     loginErrorTitle: 'Não foi possível entrar',
+    logoutTitle: 'Você saiu da sua conta.',
   },
 } as const;

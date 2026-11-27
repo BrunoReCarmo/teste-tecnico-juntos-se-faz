@@ -13,15 +13,20 @@ export interface AuthenticatedUser {
 
 export type TokenType = 'Bearer';
 
-/** Resultado do caso de uso de login. */
-export interface LoginResult {
+/** Dados públicos devolvidos no corpo HTTP ao autenticar ou renovar sessão. */
+export interface SessionResponse {
   readonly accessToken: string;
   readonly tokenType: TokenType;
   readonly expiresIn: number;
   readonly user: AuthenticatedUser;
 }
 
-/** Claims mínimas emitidas no token de acesso. */
+/** Resultado interno dos casos de uso de login e refresh (inclui o refresh token para cookie HttpOnly). */
+export interface LoginResult extends SessionResponse {
+  readonly refreshToken: AccessToken;
+}
+
+/** Claims mínimas emitidas nos tokens. */
 export interface TokenClaims {
   readonly sub: string;
   readonly email: string;
@@ -30,4 +35,12 @@ export interface TokenClaims {
 export interface AccessToken {
   readonly value: string;
   readonly expiresInSeconds: number;
+}
+
+/** Registro persistido de um refresh token (sempre armazenado como hash SHA-256). */
+export interface RefreshTokenRecord {
+  readonly tokenHash: string;
+  readonly userId: string;
+  readonly expiresAt: Date;
+  readonly revokedAt: Date | null;
 }

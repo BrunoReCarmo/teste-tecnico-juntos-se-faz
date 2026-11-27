@@ -1,15 +1,21 @@
-import type { Request, Response } from 'express';
+import type { CookieOptions, Request, Response } from 'express';
 import type { ParamsDictionary } from 'express-serve-static-core';
 import type { ZodError } from 'zod';
 import type { LoginUseCase } from '@/modules/auth/application/use-cases/login.use-case';
+import type { LogoutUseCase } from '@/modules/auth/application/use-cases/logout.use-case';
+import type { RefreshTokenUseCase } from '@/modules/auth/application/use-cases/refresh-token.use-case';
 import {
   InvalidCredentialsError,
   InvalidEmailError,
+  InvalidTokenError,
   UserInactiveError,
 } from '@/modules/auth/domain/errors/auth.errors';
+import type { AuthenticatedUser } from '@/modules/auth/domain/models/auth.model';
+import type { UserRepository } from '@/modules/auth/domain/ports/user-repository.port';
 import {
   apiError,
   loginRequestSchema,
+  REFRESH_TOKEN_COOKIE,
   type ApiErrorBody,
   type ApiFieldError,
   type LoginResponseBody,
@@ -25,8 +31,33 @@ function toFieldErrors(error: ZodError): ApiFieldError[] {
   }));
 }
 
+function readRefreshCookie(req: Request): string | undefined {
+  const cookies: unknown = req.cookies;
+  if (typeof cookies === 'object' && cookies !== null && REFRESH_TOKEN_COOKIE in cookies) {
+    const value = (cookies as Record<string, unknown>)[REFRESH_TOKEN_COOKIE];
+    return typeof value === 'string' ? value : undefined;
+  }
+  return undefined;
+}
+
 export class LoginController {
-  constructor(private readonly loginUseCase: LoginUseCase) {}
+  constructor(
+    private readonly loginUseCase: LoginUseCase,
+    private readonly refreshTokenUseCase: RefreshTokenUseCase,
+    private readonly logoutUseCase: LogoutUseCase,
+    private readonly users: UserRepository,
+    private readonly secureCookies: boolean = false,
+  ) {}
+
+  private buildCookieOptions(maxAgeSeconds: number): CookieOptions {
+    return {
+      httpOnly: true,
+      secure: this.secureCookies,
+      sameSite: 'lax',
+      path: '/auth',
+      maxAge: maxAgeSeconds * 1000,
+    };
+  }
 
   readonly handle = async (req: LoginRequest, res: LoginResponse): Promise<void> => {
     const parsed = loginRequestSchema.safeParse(req.body ?? {});
@@ -37,11 +68,14 @@ export class LoginController {
     }
 
     try {
-      const result = await this.loginUseCase.execute(parsed.data);
-      res.status(200).json(result);
+      const { refreshToken, ...session } = await this.loginUseCase.execute(parsed.data);
+      res.cookie(REFRESH_TOKEN_COOKIE, refreshToken.value, this.buildCookieOptions(refreshToken.expiresInSeconds));
+      res.status(200).json(session);
     } catch (error: unknown) {
       if (error instanceof InvalidEmailError) {
-        res.status(400).json(apiError('VALIDATION_ERROR', 'Dados de login inválidos.', [{ field: 'email', message: error.message }]));
+        res
+          .status(400)
+          .json(apiError('VALIDATION_ERROR', 'Dados de login inválidos.', [{ field: 'email', message: error.message }]));
         return;
       }
       if (error instanceof InvalidCredentialsError) {
@@ -54,5 +88,52 @@ export class LoginController {
       }
       throw error;
     }
+  };
+
+  readonly refresh = async (req: Request, res: LoginResponse): Promise<void> => {
+    const rawRefreshToken = readRefreshCookie(req);
+    if (rawRefreshToken === undefined) {
+      res.status(401).json(apiError('INVALID_TOKEN', 'Refresh token ausente.'));
+      return;
+    }
+
+    try {
+      const { refreshToken, ...session } = await this.refreshTokenUseCase.execute(rawRefreshToken);
+      res.cookie(REFRESH_TOKEN_COOKIE, refreshToken.value, this.buildCookieOptions(refreshToken.expiresInSeconds));
+      res.status(200).json(session);
+    } catch (error: unknown) {
+      if (error instanceof InvalidTokenError) {
+        res.clearCookie(REFRESH_TOKEN_COOKIE, { path: '/auth' });
+        res.status(401).json(apiError('INVALID_TOKEN', error.message));
+        return;
+      }
+      if (error instanceof UserInactiveError) {
+        res.clearCookie(REFRESH_TOKEN_COOKIE, { path: '/auth' });
+        res.status(403).json(apiError('USER_INACTIVE', error.message));
+        return;
+      }
+      throw error;
+    }
+  };
+
+  readonly logout = async (req: Request, res: Response): Promise<void> => {
+    await this.logoutUseCase.execute(readRefreshCookie(req));
+    res.clearCookie(REFRESH_TOKEN_COOKIE, { path: '/auth' });
+    res.status(204).send();
+  };
+
+  readonly me = async (req: Request, res: Response<{ user: AuthenticatedUser } | ApiErrorBody>): Promise<void> => {
+    if (req.auth === undefined) {
+      res.status(401).json(apiError('UNAUTHORIZED', 'Autenticação obrigatória.'));
+      return;
+    }
+
+    const user = await this.users.findById(req.auth.sub);
+    if (user === null || !user.canAuthenticate()) {
+      res.status(401).json(apiError('UNAUTHORIZED', 'Sessão inválida.'));
+      return;
+    }
+
+    res.status(200).json({ user: user.toAuthenticatedUser() });
   };
 }

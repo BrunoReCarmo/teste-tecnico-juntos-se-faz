@@ -1,13 +1,13 @@
 import type { AxiosAdapter } from 'axios';
 import { describe, expect, it, vi } from 'vitest';
-import { ClientErrorCode, HttpStatus, ServerErrorCode } from '@/enum';
+import { AuthEndpoint, ClientErrorCode, HttpStatus, ServerErrorCode } from '@/enum';
 import {
   createAxiosHttpError,
   createAxiosNetworkError,
   createAxiosResponse,
   createFakeHttpClient,
 } from '@/test/utils';
-import { ApiError, baseApi, isApiErrorBody, isRecord } from '.';
+import { ApiError, baseApi, getAccessToken, isApiErrorBody, isRecord, setAccessToken } from '.';
 
 const BASE_URL = 'http://api.test';
 
@@ -110,5 +110,31 @@ describe('baseApi', () => {
     expect(
       isApiErrorBody({ error: { code: ServerErrorCode.VALIDATION_ERROR, message: 'x', details: [{ field: 1 }] } }),
     ).toBe(false);
+  });
+
+  it('envia Bearer token salvo e renova automaticamente via /auth/refresh ao receber 401', async () => {
+    setAccessToken('expired-token');
+
+    const adapter = vi.fn<AxiosAdapter>(async (config) => {
+      if (config.url === AuthEndpoint.REFRESH) {
+        return createAxiosResponse(config, HttpStatus.OK, { accessToken: 'fresh-token' });
+      }
+      const authHeader = config.headers.getAuthorization?.() ?? config.headers['Authorization'];
+      if (authHeader === 'Bearer expired-token') {
+        throw createAxiosHttpError(config, HttpStatus.UNAUTHORIZED, {
+          error: { code: ServerErrorCode.INVALID_TOKEN, message: 'Token expirado.' },
+        });
+      }
+      return createAxiosResponse(config, HttpStatus.OK, { ok: true });
+    });
+
+    const result = await baseApi.get('/auth/me', {
+      client: createFakeHttpClient(adapter),
+      validate: isSampleResponse,
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(getAccessToken()).toBe('fresh-token');
+    expect(adapter).toHaveBeenCalledTimes(3);
   });
 });

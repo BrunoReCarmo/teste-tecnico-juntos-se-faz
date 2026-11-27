@@ -1,8 +1,10 @@
 import { z } from 'zod';
-import type { LoginResult } from '@/modules/auth/domain/models/auth.model';
+import type { SessionResponse } from '@/modules/auth/domain/models/auth.model';
 
 /** bcrypt considera apenas os primeiros 72 bytes da senha. */
 export const MAX_PASSWORD_LENGTH = 72;
+
+export const REFRESH_TOKEN_COOKIE = 'refresh_token';
 
 export const loginRequestSchema = z.object({
   email: z
@@ -18,9 +20,15 @@ export const loginRequestSchema = z.object({
 
 export type LoginRequestBody = z.infer<typeof loginRequestSchema>;
 
-export type LoginResponseBody = LoginResult;
+export type LoginResponseBody = SessionResponse;
 
-export type ApiErrorCode = 'VALIDATION_ERROR' | 'INVALID_CREDENTIALS' | 'USER_INACTIVE' | 'INTERNAL_ERROR';
+export type ApiErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'INVALID_CREDENTIALS'
+  | 'USER_INACTIVE'
+  | 'UNAUTHORIZED'
+  | 'INVALID_TOKEN'
+  | 'INTERNAL_ERROR';
 
 export interface ApiFieldError {
   readonly field: string;

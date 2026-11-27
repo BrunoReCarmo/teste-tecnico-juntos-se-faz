@@ -42,3 +42,11 @@ export class UserInactiveError extends DomainError {
     super('Usuário inativo. Entre em contato com o suporte.');
   }
 }
+
+export class InvalidTokenError extends DomainError {
+  readonly code = 'INVALID_TOKEN';
+
+  constructor(message = 'Token inválido ou expirado.') {
+    super(message);
+  }
+}

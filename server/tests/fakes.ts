@@ -1,4 +1,5 @@
 import { User, type UserSnapshot } from '@/modules/auth/domain/entities/user.entity';
+import { InvalidTokenError } from '@/modules/auth/domain/errors/auth.errors';
 import type { AccessToken, TokenClaims } from '@/modules/auth/domain/models/auth.model';
 import type { PasswordHasher } from '@/modules/auth/domain/ports/password-hasher.port';
 import type { TokenService } from '@/modules/auth/domain/ports/token-service.port';
@@ -33,9 +34,32 @@ export class FakePasswordHasher implements PasswordHasher {
 
 export class FakeTokenService implements TokenService {
   readonly issued: TokenClaims[] = [];
+  private seq = 0;
 
   async issue(claims: TokenClaims): Promise<AccessToken> {
     this.issued.push(claims);
-    return { value: `token-for-${claims.sub}`, expiresInSeconds: 3600 };
+    this.seq += 1;
+    return { value: `access:${claims.sub}:${claims.email}:${this.seq}`, expiresInSeconds: 900 };
+  }
+
+  async verifyAccessToken(token: string): Promise<TokenClaims> {
+    const [kind, sub, email] = token.split(':');
+    if (kind !== 'access' || !sub || !email) {
+      throw new InvalidTokenError();
+    }
+    return { sub, email };
+  }
+
+  async issueRefreshToken(claims: TokenClaims): Promise<AccessToken> {
+    this.seq += 1;
+    return { value: `refresh:${claims.sub}:${claims.email}:${this.seq}`, expiresInSeconds: 604800 };
+  }
+
+  async verifyRefreshToken(token: string): Promise<TokenClaims> {
+    const [kind, sub, email] = token.split(':');
+    if (kind !== 'refresh' || !sub || !email) {
+      throw new InvalidTokenError();
+    }
+    return { sub, email };
   }
 }

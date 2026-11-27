@@ -1,7 +1,9 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
-import { createAuthModule, type AuthModuleDependencies } from './modules/auth/auth.module';
-import { errorHandler } from './shared/http/error-handler';
+import { optionalAuth } from '@/modules/auth/adapters/in/http/auth.middleware';
+import { createAuthModule, type AuthModuleDependencies } from '@/modules/auth/auth.module';
+import { errorHandler } from '@/shared/http/error-handler';
 
 export interface AppOptions {
   readonly auth: AuthModuleDependencies;
@@ -12,11 +14,26 @@ export function createApp(options: AppOptions): Express {
   const app = express();
 
   app.disable('x-powered-by');
-  app.use(cors(options.corsOrigin ? { origin: options.corsOrigin } : undefined));
+  app.use(
+    cors({
+      origin: options.corsOrigin ?? true,
+      credentials: true,
+    }),
+  );
+  app.use(cookieParser());
   app.use(express.json({ limit: '10kb' }));
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
+  });
+
+  // Rota pública da loja que funciona com ou sem autenticação (optionalAuth).
+  app.get('/store/status', optionalAuth(options.auth.tokenService), (req, res) => {
+    res.json({
+      store: 'Juntos se Faz',
+      isAuthenticated: req.auth !== undefined,
+      userId: req.auth?.sub ?? null,
+    });
   });
 
   app.use(createAuthModule(options.auth).router);

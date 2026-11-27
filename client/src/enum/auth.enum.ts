@@ -1,5 +1,8 @@
 export enum AuthEndpoint {
   LOGIN = '/auth/login',
+  REFRESH = '/auth/refresh',
+  LOGOUT = '/auth/logout',
+  ME = '/auth/me',
 }
 
 export enum TokenType {
@@ -11,6 +14,8 @@ export enum ServerErrorCode {
   VALIDATION_ERROR = 'VALIDATION_ERROR',
   INVALID_CREDENTIALS = 'INVALID_CREDENTIALS',
   USER_INACTIVE = 'USER_INACTIVE',
+  UNAUTHORIZED = 'UNAUTHORIZED',
+  INVALID_TOKEN = 'INVALID_TOKEN',
   INTERNAL_ERROR = 'INTERNAL_ERROR',
 }
 
@@ -23,4 +28,9 @@ export enum ClientErrorCode {
 export enum LoginField {
   EMAIL = 'email',
   PASSWORD = 'password',
+}
+
+export enum StorageKey {
+  ACCESS_TOKEN = 'juntos_se_faz:access_token',
+  USER = 'juntos_se_faz:user',
 }

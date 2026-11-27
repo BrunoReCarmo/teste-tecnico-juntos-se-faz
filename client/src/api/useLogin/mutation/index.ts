@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import type { ApiError, ApiFieldError } from '@/api/baseApi';
+import { setAccessToken, type ApiError, type ApiFieldError } from '@/api/baseApi';
 import { I18nNamespace, LoginField } from '@/enum';
 import { useNotificationService } from '@/hooks/useNotificationService';
 import i18n from '@/i18n';
@@ -35,6 +35,7 @@ export function useLogin(options: UseLoginOptions = {}): UseLoginResult {
       mutationKey: LoginQueryKeys.login(),
       mutationFn: (payload) => postLogin(normalizeLoginRequest(payload), { baseUrl }),
       onSuccess: (data) => {
+        setAccessToken(data.accessToken);
         queryClient.setQueryData<LoginResponse>(LoginQueryKeys.session(), data);
         notifications.success({
           title: i18n.t('notifications.loginSuccessTitle', { ns: I18nNamespace.AUTH }),

@@ -10,6 +10,14 @@ import {
 import type { BaseApiCallOptions, BaseApiRequestOptions } from './types';
 
 export { createHttpClient, DEFAULT_API_URL, httpClient };
+export {
+  clearAccessToken,
+  getAccessToken,
+  getStoredUser,
+  setAccessToken,
+  setStoredUser,
+  subscribeSessionCleared,
+} from './tokenStorage';
 export { createUnexpectedResponseError, isApiErrorBody, isFieldError, isRecord, normalizeApiError };
 export { ApiError } from './types';
 export type {

@@ -4,4 +4,5 @@ import type { Email } from '@/modules/auth/domain/value-objects/email';
 /** Port de saída: acesso a usuários persistidos. */
 export interface UserRepository {
   findByEmail(email: Email): Promise<User | null>;
+  findById(id: string): Promise<User | null>;
 }
