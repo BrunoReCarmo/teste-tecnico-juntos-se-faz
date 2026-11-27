@@ -7,15 +7,16 @@ import { useProducts, type Product } from '@/api/useProducts';
 import Breadcrumb from '@/components/Breadcrumb';
 import type { BreadcrumbItem } from '@/components/Breadcrumb/props';
 import CategoryGrid from '@/components/CategoryGrid';
+import ErrorFeedback from '@/components/ErrorFeedback';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
 import ProductDetailPanel from '@/components/ProductDetailPanel';
+import { ProductCardSkeletonGrid } from '@/components/Skeleton';
 import StoreSidebar from '@/components/StoreSidebar';
+import { VALID_CATEGORIES } from '@/constants';
 import { I18nNamespace, ProductCategory } from '@/enum';
 import { useCart } from '@/hooks/useCart';
 import styles from '../page.module.scss';
-
-const VALID_CATEGORIES: readonly string[] = Object.values(ProductCategory);
 
 function CategoryDetailContent() {
   const { t } = useTranslation(I18nNamespace.COMMON);
@@ -26,7 +27,7 @@ function CategoryDetailContent() {
     : ProductCategory.ALL;
 
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
-  const { data, isLoading, isError } = useProducts({ category: activeCategory });
+  const { data, isLoading, isError, error, refetch } = useProducts({ category: activeCategory });
   const { addItem, validatingProductId } = useCart();
 
   const products = useMemo<readonly Product[]>(() => data?.products ?? [], [data]);
@@ -75,11 +76,15 @@ function CategoryDetailContent() {
           </div>
 
           {isLoading ? (
-            <p className={styles.stateMessage}>{t('loading')}</p>
+            <ProductCardSkeletonGrid count={6} />
           ) : isError ? (
-            <p className={styles.stateMessage} role="alert">
-              {t('store.loadError')}
-            </p>
+            <ErrorFeedback
+              statusCode={error?.status}
+              title={t('store.loadError')}
+              description={error?.message}
+              onRetry={() => void refetch()}
+              backHref="/"
+            />
           ) : products.length === 0 ? (
             <p className={styles.stateMessage}>{t('store.emptyCatalog')}</p>
           ) : (

@@ -42,6 +42,77 @@
   margin-top: $espaco-1;
 }
 
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $espaco-2;
+  padding: $espaco-1;
+  border-radius: $raio-md;
+  background: $cor-superficie;
+  border: 1px solid $cor-borda;
+  align-self: flex-start;
+}
+
+.tab {
+  padding: $espaco-2 $espaco-4;
+  border-radius: $raio-sm;
+  border: 1px solid transparent;
+  background: transparent;
+  color: $cor-texto-suave;
+  font-size: $fonte-tamanho-sm;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background $transicao, color $transicao, border-color $transicao;
+
+  &:hover {
+    color: $cor-texto;
+    background: $cor-superficie-hover;
+  }
+}
+
+.tabActive {
+  background: $cor-primaria;
+  color: $cor-primaria-contraste;
+
+  &:hover {
+    background: $cor-primaria-hover;
+    color: $cor-primaria-contraste;
+  }
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-1;
+}
+
+.sectionDesc {
+  font-size: $fonte-tamanho-xs;
+  color: $cor-texto-suave;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $espaco-4;
+}
+
+.fullSpan {
+  grid-column: 1 / -1;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $espaco-3;
+}
+
+.cepHint {
+  font-size: $fonte-tamanho-xs;
+  color: $cor-sucesso;
+  font-weight: 600;
+}
+
 .card {
   padding: $espaco-6;
   border-radius: $raio-lg;
@@ -137,9 +208,22 @@
   border-radius: $raio-md;
   background: $cor-fundo;
   border: 1px solid $cor-borda;
+  border-left: 3px solid $cor-sucesso;
   display: flex;
   flex-direction: column;
   gap: $espaco-2;
+}
+
+.txItemFailed {
+  border-left-color: $cor-erro;
+}
+
+.txItemPending {
+  border-left-color: $cor-aviso;
+}
+
+.txItemRefunded {
+  border-left-color: $cor-texto-suave;
 }
 
 .txTop {
@@ -150,19 +234,61 @@
   gap: $espaco-2;
 }
 
+.txMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $espaco-2;
+}
+
 .txRef {
   font-size: $fonte-tamanho-sm;
   font-weight: 700;
   color: $cor-texto;
 }
 
+.txDate {
+  font-size: $fonte-tamanho-xs;
+  color: $cor-texto-suave;
+}
+
 .txStatus {
-  padding: 2px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
   border-radius: $raio-pill;
   font-size: $fonte-tamanho-xs;
   font-weight: 700;
+}
+
+.txStatusApproved {
   background: $cor-sucesso-fundo;
   color: $cor-sucesso;
+}
+
+.txStatusFailed {
+  background: $cor-erro-fundo;
+  color: $cor-erro;
+}
+
+.txStatusPending {
+  background: $cor-aviso-fundo;
+  color: $cor-aviso;
+}
+
+.txStatusRefunded {
+  background: $cor-superficie-hover;
+  color: $cor-texto-suave;
+}
+
+.txFailureReason {
+  padding: $espaco-2 $espaco-3;
+  border-radius: $raio-sm;
+  background: $cor-erro-fundo;
+  color: $cor-erro;
+  font-size: $fonte-tamanho-xs;
+  font-weight: 600;
 }
 
 .txItems {
@@ -197,5 +323,9 @@
     height: auto;
     overflow-y: visible;
     padding: $espaco-5 $espaco-4;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
   }
 }

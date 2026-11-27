@@ -33,12 +33,40 @@ export default function ProductCard({
           <img src={product.imageUrl} alt={product.name} className={styles.image} loading="lazy" />
           {isOutOfStock && <span className={styles.soldOutTag}>{t('store.outOfStock')}</span>}
         </div>
-        <h3 className={styles.name}>{product.name}</h3>
-        <p className={styles.rating}>{t('store.ratingLabel', { rating: product.rating.toFixed(1) })}</p>
+
+        <div className={styles.titleRow}>
+          <h3 className={styles.name}>{product.name}</h3>
+          <span
+            className={styles.ratingBadge}
+            aria-label={t('store.ratingLabel', { rating: product.rating.toFixed(1) })}
+          >
+            <span className={styles.star} aria-hidden="true">
+              ★
+            </span>
+            {product.rating.toFixed(1)}
+          </span>
+        </div>
+
+        <p className={styles.description}>{product.description}</p>
+
+        {product.highlights.length > 0 && (
+          <ul className={styles.highlights} aria-label={product.subtitle}>
+            {product.highlights.slice(0, 2).map((item) => (
+              <li key={item.label} className={styles.highlightChip}>
+                {item.label}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className={styles.bottom}>
-        <span className={styles.price}>{formatPrice(product.priceCents)}</span>
+        <div className={styles.priceGroup}>
+          <span className={styles.price}>{formatPrice(product.priceCents)}</span>
+          <span className={styles.installment}>
+            12x de {formatPrice(Math.ceil(product.priceCents / 12))}
+          </span>
+        </div>
         <button
           type="button"
           className={styles.quickAdd}

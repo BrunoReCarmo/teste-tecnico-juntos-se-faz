@@ -4,18 +4,11 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProducts } from '@/api/useProducts';
-import { I18nNamespace, ProductCategory } from '@/enum';
+import { QUICK_CATEGORIES } from '@/constants';
+import { I18nNamespace } from '@/enum';
 import { formatPrice } from '@/utils/formatPrice';
 import type { SearchModalProps } from './props';
 import styles from './styles.module.scss';
-
-const QUICK_CATEGORIES: readonly ProductCategory[] = [
-  ProductCategory.WEARABLES,
-  ProductCategory.AUDIO,
-  ProductCategory.COMPUTERS,
-  ProductCategory.MOBILE,
-  ProductCategory.ACCESSORIES,
-];
 
 export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const { t } = useTranslation(I18nNamespace.COMMON);

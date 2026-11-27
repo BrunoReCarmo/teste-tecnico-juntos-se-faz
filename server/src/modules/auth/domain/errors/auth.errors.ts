@@ -33,8 +33,8 @@ export class InvalidUserError extends DomainError {
 export class InvalidCredentialsError extends DomainError {
   readonly code = ApiErrorCode.INVALID_CREDENTIALS;
 
-  constructor() {
-    super(t(MessageKey.AUTH_INVALID_CREDENTIALS));
+  constructor(message = t(MessageKey.AUTH_INVALID_CREDENTIALS)) {
+    super(message);
   }
 }
 

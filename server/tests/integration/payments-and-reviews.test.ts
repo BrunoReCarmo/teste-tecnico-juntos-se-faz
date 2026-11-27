@@ -81,6 +81,66 @@ describe('ResilientPaymentGateway (primary -> fallback)', () => {
     expect(result.status).toBe('APPROVED');
     expect(result.externalRef).toMatch(/^TX-SANDBOX-/);
   });
+
+  it('JuntosSeFazGateway chama POST /payments com Bearer Auth e valor decimal', async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({ id: 'payments_abc123', status: 'approved', simulated: true }),
+        { status: 201, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    try {
+      const gateway = new JuntosSeFazGateway({
+        apiUrl: 'https://www.juntosefaz.com.br/gateway/api/v1/',
+        apiKey: 'secret-token',
+      });
+      const result = await gateway.charge({ ...sampleCharge, paymentMethod: 'PIX' });
+
+      expect(result).toEqual({ externalRef: 'payments_abc123', status: 'APPROVED' });
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://www.juntosefaz.com.br/gateway/api/v1/payments',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({ Authorization: 'Bearer secret-token' }),
+        }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('PagsmileGateway chama POST /trade/create com Basic Auth e valida code 10000', async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({ code: '10000', msg: 'Success', trade_no: 'PS-999888' }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    try {
+      const gateway = new PagsmileGateway({
+        apiUrl: 'https://gateway-test.pagsmile.com',
+        appId: 'my_app',
+        securityKey: 'my_secret',
+      });
+      const result = await gateway.charge({ ...sampleCharge, paymentMethod: 'PIX' });
+
+      const expectedBasic = `Basic ${Buffer.from('my_app:my_secret').toString('base64')}`;
+      expect(result).toEqual({ externalRef: 'PS-999888', status: 'APPROVED' });
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://gateway-test.pagsmile.com/trade/create',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({ Authorization: expectedBasic }),
+        }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('Product Detail, Reviews, Transactions & Checkout (integração)', () => {

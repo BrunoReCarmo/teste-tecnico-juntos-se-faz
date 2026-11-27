@@ -25,6 +25,9 @@ export const ptBRMessages: Readonly<Record<MessageKey, string>> = {
   [MessageKey.AUTH_TOKEN_INVALID]: 'Token inválido ou expirado.',
   [MessageKey.AUTH_TOKEN_FORMAT_INVALID]: 'Formato de token inválido.',
   [MessageKey.AUTH_REFRESH_TOKEN_MISSING]: 'Refresh token ausente.',
+  [MessageKey.AUTH_CURRENT_PASSWORD_INVALID]: 'Senha atual incorreta.',
+  [MessageKey.AUTH_CHANGE_PASSWORD_INVALID_BODY]: 'Revise os campos de senha antes de continuar.',
+  [MessageKey.AUTH_PASSWORD_UPDATED]: 'Senha atualizada com sucesso.',
 
   // Produtos e Carrinho
   [MessageKey.PRODUCT_ID_REQUIRED]: 'Produto é obrigatório.',

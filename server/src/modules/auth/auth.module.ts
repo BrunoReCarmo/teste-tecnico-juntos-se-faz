@@ -2,6 +2,7 @@ import type { Router } from 'express';
 import { createAuthRouter } from '@/modules/auth/adapters/in/http/auth.routes';
 import { LoginController } from '@/modules/auth/adapters/in/http/login.controller';
 import { InMemoryRefreshTokenRepository } from '@/modules/auth/adapters/out/persistence/in-memory-refresh-token.repository';
+import { ChangePasswordUseCase } from '@/modules/auth/application/use-cases/change-password.use-case';
 import { LoginUseCase } from '@/modules/auth/application/use-cases/login.use-case';
 import { LogoutUseCase } from '@/modules/auth/application/use-cases/logout.use-case';
 import { RefreshTokenUseCase } from '@/modules/auth/application/use-cases/refresh-token.use-case';
@@ -34,12 +35,14 @@ export function createAuthModule(deps: AuthModuleDependencies): AuthModule {
   const registerUseCase = new RegisterUseCase(deps.userRepository, deps.passwordHasher, deps.tokenService, refreshTokens);
   const refreshTokenUseCase = new RefreshTokenUseCase(deps.userRepository, deps.tokenService, refreshTokens);
   const logoutUseCase = new LogoutUseCase(refreshTokens);
+  const changePasswordUseCase = new ChangePasswordUseCase(deps.userRepository, deps.passwordHasher);
 
   const controller = new LoginController(
     loginUseCase,
     registerUseCase,
     refreshTokenUseCase,
     logoutUseCase,
+    changePasswordUseCase,
     deps.userRepository,
     deps.secureCookies ?? false,
   );

@@ -39,7 +39,19 @@ export const registerRequestSchema = z.object({
     .max(MAX_PASSWORD_LENGTH, { error: t(MessageKey.AUTH_PASSWORD_MAX_LENGTH, { max: MAX_PASSWORD_LENGTH }) }),
 });
 
+export const changePasswordRequestSchema = z.object({
+  currentPassword: z
+    .string({ error: t(MessageKey.AUTH_PASSWORD_REQUIRED) })
+    .min(1, { error: t(MessageKey.AUTH_PASSWORD_REQUIRED) })
+    .max(MAX_PASSWORD_LENGTH, { error: t(MessageKey.AUTH_PASSWORD_MAX_LENGTH, { max: MAX_PASSWORD_LENGTH }) }),
+  newPassword: z
+    .string({ error: t(MessageKey.AUTH_PASSWORD_REQUIRED) })
+    .min(MIN_PASSWORD_LENGTH, { error: t(MessageKey.AUTH_PASSWORD_MIN_LENGTH, { min: MIN_PASSWORD_LENGTH }) })
+    .max(MAX_PASSWORD_LENGTH, { error: t(MessageKey.AUTH_PASSWORD_MAX_LENGTH, { max: MAX_PASSWORD_LENGTH }) }),
+});
+
 export type LoginRequestBody = z.infer<typeof loginRequestSchema>;
 export type RegisterRequestBody = z.infer<typeof registerRequestSchema>;
+export type ChangePasswordRequestBody = z.infer<typeof changePasswordRequestSchema>;
 
 export type LoginResponseBody = SessionResponse;

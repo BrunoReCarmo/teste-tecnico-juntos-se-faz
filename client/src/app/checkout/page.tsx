@@ -11,6 +11,7 @@ import Button from '@/components/Button';
 import Footer from '@/components/Footer';
 import StoreSidebar from '@/components/StoreSidebar';
 import TextField from '@/components/TextField';
+import { INITIAL_CHECKOUT_FORM, INSTALLMENT_OPTIONS, PAYMENT_METHODS } from '@/constants';
 import { I18nNamespace, PaymentMethod, TransactionStatus } from '@/enum';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
@@ -26,30 +27,6 @@ import {
 } from '@/utils/validateCheckout';
 import styles from './page.module.scss';
 
-const INITIAL_FORM: CheckoutFormValues = {
-  fullName: '',
-  cpf: '',
-  cep: '',
-  street: '',
-  number: '',
-  complement: '',
-  neighborhood: '',
-  city: '',
-  state: '',
-  paymentMethod: PaymentMethod.PIX,
-  cardHolder: '',
-  cardNumber: '',
-  cardExpiry: '',
-  cardCvv: '',
-  installments: 1,
-};
-
-const PAYMENT_METHODS: readonly PaymentMethod[] = [
-  PaymentMethod.PIX,
-  PaymentMethod.CREDIT_CARD,
-  PaymentMethod.BOLETO,
-];
-
 export default function CheckoutPage() {
   const { t } = useTranslation(I18nNamespace.COMMON);
   const { user, isAuthenticated, openLoginModal } = useAuth();
@@ -57,7 +34,7 @@ export default function CheckoutPage() {
   const notifications = useNotificationService();
 
   const [values, setValues] = useState<CheckoutFormValues>(() => ({
-    ...INITIAL_FORM,
+    ...INITIAL_CHECKOUT_FORM,
     fullName: user?.name ?? '',
   }));
   const [submitted, setSubmitted] = useState(false);
@@ -450,7 +427,7 @@ export default function CheckoutPage() {
                           value={values.installments}
                           onChange={handleChange}
                         >
-                          {[1, 2, 3, 6, 10, 12].map((n) => (
+                          {INSTALLMENT_OPTIONS.map((n) => (
                             <option key={n} value={n}>
                               {n}x de {formatPrice(Math.ceil(totalPriceCents / n))} sem juros
                             </option>

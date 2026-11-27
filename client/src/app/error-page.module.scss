@@ -1,0 +1,28 @@
+@use '../styles/variables' as *;
+
+.shell {
+  flex: 1;
+  min-height: 100dvh;
+  display: flex;
+  background: $cor-fundo;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: $espaco-8;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $espaco-6;
+}
+
+@media (max-width: 960px) {
+  .shell {
+    flex-direction: column;
+  }
+
+  .main {
+    padding: $espaco-4;
+  }
+}

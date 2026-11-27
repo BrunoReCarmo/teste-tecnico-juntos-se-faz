@@ -1,6 +1,7 @@
 import type { CookieOptions, Request, Response } from 'express';
 import type { ParamsDictionary } from 'express-serve-static-core';
 import type { ZodError } from 'zod';
+import type { ChangePasswordUseCase } from '@/modules/auth/application/use-cases/change-password.use-case';
 import type { LoginUseCase } from '@/modules/auth/application/use-cases/login.use-case';
 import type { LogoutUseCase } from '@/modules/auth/application/use-cases/logout.use-case';
 import type { RefreshTokenUseCase } from '@/modules/auth/application/use-cases/refresh-token.use-case';
@@ -18,6 +19,7 @@ import { ApiErrorCode, HttpStatus } from '@/shared/enum';
 import { apiError, type ApiErrorBody, type ApiFieldError } from '@/shared/http/api-error';
 import { MessageKey, t } from '@/shared/i18n';
 import {
+  changePasswordRequestSchema,
   loginRequestSchema,
   REFRESH_TOKEN_COOKIE,
   registerRequestSchema,
@@ -49,6 +51,7 @@ export class LoginController {
     private readonly registerUseCase: RegisterUseCase,
     private readonly refreshTokenUseCase: RefreshTokenUseCase,
     private readonly logoutUseCase: LogoutUseCase,
+    private readonly changePasswordUseCase: ChangePasswordUseCase,
     private readonly users: UserRepository,
     private readonly secureCookies: boolean = false,
   ) {}
@@ -188,5 +191,46 @@ export class LoginController {
     }
 
     res.status(HttpStatus.OK).json({ user: user.toAuthenticatedUser() });
+  };
+
+  readonly changePassword = async (
+    req: Request,
+    res: Response<{ message: string } | ApiErrorBody>,
+  ): Promise<void> => {
+    if (req.auth === undefined) {
+      res.status(HttpStatus.UNAUTHORIZED).json(apiError(ApiErrorCode.UNAUTHORIZED, t(MessageKey.AUTH_REQUIRED)));
+      return;
+    }
+
+    const parsed = changePasswordRequestSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res
+        .status(HttpStatus.BAD_REQUEST)
+        .json(
+          apiError(ApiErrorCode.VALIDATION_ERROR, t(MessageKey.AUTH_CHANGE_PASSWORD_INVALID_BODY), {
+            details: toFieldErrors(parsed.error),
+          }),
+        );
+      return;
+    }
+
+    try {
+      await this.changePasswordUseCase.execute({
+        userId: req.auth.sub,
+        currentPassword: parsed.data.currentPassword,
+        newPassword: parsed.data.newPassword,
+      });
+      res.status(HttpStatus.OK).json({ message: t(MessageKey.AUTH_PASSWORD_UPDATED) });
+    } catch (error: unknown) {
+      if (error instanceof InvalidCredentialsError) {
+        res.status(HttpStatus.UNAUTHORIZED).json(apiError(ApiErrorCode.INVALID_CREDENTIALS, error.message));
+        return;
+      }
+      if (error instanceof UserInactiveError) {
+        res.status(HttpStatus.FORBIDDEN).json(apiError(ApiErrorCode.USER_INACTIVE, error.message));
+        return;
+      }
+      throw error;
+    }
   };
 }

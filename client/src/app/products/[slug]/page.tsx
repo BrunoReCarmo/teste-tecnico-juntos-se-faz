@@ -6,19 +6,15 @@ import { useTranslation } from 'react-i18next';
 import { useProductDetail } from '@/api/useProducts';
 import Breadcrumb from '@/components/Breadcrumb';
 import type { BreadcrumbItem } from '@/components/Breadcrumb/props';
+import ErrorFeedback from '@/components/ErrorFeedback';
 import Footer from '@/components/Footer';
+import { ProductDetailSkeleton } from '@/components/Skeleton';
 import StoreSidebar from '@/components/StoreSidebar';
-import { I18nNamespace } from '@/enum';
+import { PRODUCT_GALLERY_ANGLES } from '@/constants';
+import { HttpStatus, I18nNamespace } from '@/enum';
 import { useCart } from '@/hooks/useCart';
 import { formatPrice } from '@/utils/formatPrice';
 import styles from './page.module.scss';
-
-const GALLERY_ANGLES = [
-  { id: 'front', style: { transform: 'scale(1)' } },
-  { id: 'zoom', style: { transform: 'scale(1.12)' } },
-  { id: 'soft', style: { transform: 'scale(1.05)', filter: 'contrast(1.06)' } },
-  { id: 'studio', style: { transform: 'scale(1.08)', filter: 'brightness(1.05)' } },
-] as const;
 
 function ProductDetailContent() {
   const { t } = useTranslation(I18nNamespace.COMMON);
@@ -28,7 +24,7 @@ function ProductDetailContent() {
   const [quantity, setQuantity] = useState(1);
   const [activeThumb, setActiveThumb] = useState(0);
 
-  const { data, isLoading, isError } = useProductDetail(slug);
+  const { data, isLoading, isError, error, refetch } = useProductDetail(slug);
   const { addItem, openCart, validatingProductId } = useCart();
 
   const subtotalCents = useMemo(
@@ -124,11 +120,15 @@ function ProductDetailContent() {
             <Breadcrumb items={breadcrumbItems} />
 
             {isLoading ? (
-              <p className={styles.stateBox}>{t('loading')}</p>
+              <ProductDetailSkeleton />
             ) : isError || data === undefined ? (
-              <p className={styles.stateBox} role="alert">
-                {t('store.productNotFound')}
-              </p>
+              <ErrorFeedback
+                statusCode={error?.status ?? HttpStatus.NOT_FOUND}
+                title={t('store.productNotFound')}
+                description={error?.message ?? t('errors.notFoundDescription')}
+                onRetry={() => void refetch()}
+                backHref="/"
+              />
             ) : (
               <>
                 <section className={styles.productGrid}>
@@ -139,12 +139,12 @@ function ProductDetailContent() {
                         src={data.product.imageUrl}
                         alt={data.product.name}
                         className={styles.mainImage}
-                        style={GALLERY_ANGLES[activeThumb]?.style}
+                        style={PRODUCT_GALLERY_ANGLES[activeThumb]?.style}
                       />
                     </div>
 
                     <div className={styles.thumbs}>
-                      {GALLERY_ANGLES.map((angle, index) => (
+                      {PRODUCT_GALLERY_ANGLES.map((angle, index) => (
                         <button
                           key={angle.id}
                           type="button"

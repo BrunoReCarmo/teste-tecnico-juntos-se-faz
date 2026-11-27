@@ -70,9 +70,25 @@ export const commonPtBR = {
     unauthenticatedSubtitle: 'Faça login para personalizar seu avatar e visualizar seu histórico de compras.',
     profileSection: 'Perfil & Avatar',
     avatarColorLabel: 'Cor de fundo do avatar',
-    transactionsSection: 'Histórico de Transações',
+    transactionsSection: 'Histórico de Compras',
     transactionsEmpty: 'Você ainda não realizou nenhuma transação.',
     transactionsError: 'Não foi possível carregar seu histórico de transações.',
+    tabs: {
+      orders: 'Histórico de Compras',
+      profile: 'Perfil & Avatar',
+      security: 'Segurança',
+    },
+    securitySection: 'Segurança & Senha',
+    securitySubtitle: 'Atualize sua senha periodicamente para manter sua conta protegida.',
+    currentPasswordLabel: 'Senha atual',
+    newPasswordLabel: 'Nova senha',
+    confirmPasswordLabel: 'Confirmar nova senha',
+    updatePasswordCta: 'Alterar senha',
+    passwordUpdatedTitle: 'Senha atualizada',
+    passwordUpdatedSubtitle: 'Sua nova senha foi validada e aplicada à sua conta.',
+    currentPasswordRequiredError: 'Informe sua senha atual.',
+    passwordTooShortError: 'A nova senha deve ter pelo menos 6 caracteres.',
+    passwordMismatchError: 'A confirmação de senha não confere.',
     status: {
       APPROVED: 'Aprovado',
       PENDING: 'Pendente',
@@ -211,5 +227,16 @@ export const commonPtBR = {
   errors: {
     network: 'Não foi possível conectar ao servidor. Tente novamente.',
     unexpectedResponse: 'Resposta inesperada do servidor.',
+    retryCta: 'Tentar novamente',
+    backHomeCta: 'Voltar para a loja',
+    badRequestTitle: 'Requisição inválida',
+    badRequestDescription:
+      'Os dados enviados não puderam ser processados. Verifique os parâmetros informados e tente novamente.',
+    notFoundTitle: 'Página não encontrada',
+    notFoundDescription:
+      'O conteúdo que você procura não existe, foi movido ou não está mais disponível.',
+    serverErrorTitle: 'Erro interno do servidor',
+    serverErrorDescription:
+      'Encontramos um problema inesperado ao processar sua solicitação. Tente novamente em alguns instantes.',
   },
 } as const;

@@ -1,0 +1,76 @@
+@use '../../styles/variables' as *;
+
+.wrapper {
+  padding: $espaco-8 $espaco-6;
+  border-radius: $raio-lg;
+  background: $cor-superficie;
+  border: 1px solid $cor-borda;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: $espaco-3;
+}
+
+.fullPage {
+  min-height: 62dvh;
+  justify-content: center;
+  max-width: 640px;
+  width: 100%;
+  margin: auto;
+}
+
+.badgeRow {
+  display: inline-flex;
+  align-items: center;
+  gap: $espaco-2;
+  padding: 6px 14px;
+  border-radius: $raio-pill;
+  background: $cor-erro-fundo;
+  color: $cor-erro;
+  font-size: $fonte-tamanho-xs;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: $cor-texto;
+  line-height: 1.25;
+}
+
+.description {
+  max-width: 46ch;
+  font-size: $fonte-tamanho-sm;
+  color: $cor-texto-suave;
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $espaco-3;
+  margin-top: $espaco-2;
+}
+
+.linkBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: $espaco-3 $espaco-5;
+  border-radius: $raio-sm;
+  border: 1px solid $cor-borda;
+  background: $cor-fundo;
+  color: $cor-texto;
+  font-size: $fonte-tamanho-sm;
+  font-weight: 700;
+  transition: border-color $transicao, color $transicao;
+
+  &:hover {
+    border-color: $cor-primaria;
+    color: $cor-primaria;
+  }
+}

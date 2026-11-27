@@ -4,6 +4,7 @@ export enum AuthEndpoint {
   REFRESH = '/auth/refresh',
   LOGOUT = '/auth/logout',
   ME = '/auth/me',
+  CHANGE_PASSWORD = '/auth/password',
 }
 
 export enum TokenType {

@@ -1,170 +1,271 @@
-# Juntos se Faz — E-commerce Full-Stack (Next.js 16 + Express Hexagonal)
+# Juntos se Faz — E-commerce Full Stack
 
-Aplicação de e-commerce de eletrônicos construída com **Next.js 16 (App Router)** no front-end e **Express + TypeScript em Arquitetura Hexagonal** no back-end, com tipagem estrita (sem `any`), autenticação com rotação de refresh token, validação de estoque em tempo real, checkout resiliente com fallback de gateways, suporte a **Dark/Light Mode**, busca global (`Ctrl+K` / `⌘K`), internacionalização (`pt-BR`) e **SEO avançado com estratégia híbrida SSG/ISR**.
+Aplicação Full Stack de e-commerce de eletrônicos desenvolvida para o **Desafio Técnico — Desenvolvedor Full Stack Júnior**, construída com **Next.js 16 (App Router)** no front-end e **Express 5 + TypeScript em Arquitetura Hexagonal** no back-end, com integração em arquitetura resiliente (**Primary → Fallback**) aos gateways **Juntos Se Faz** e **Pagsmile**, processamento assíncrono de pagamentos baseado em fila/eventos, persistência em **PostgreSQL 16** e ambiente containerizado com **Docker Compose**.
+
+> **Aplicação hospedada:** Execução local via Docker Compose ou Yarn (link de deploy será adicionado aqui caso a aplicação seja publicada em nuvem).
 
 ---
 
 ## Sumário
 
-1. [Arquitetura Geral](#arquitetura-geral)
-2. [Abordagem Híbrida de Renderização (SSG + ISR + PPR + CSR)](#abordagem-híbrida-de-renderização-ssg--isr--ppr--csr)
-3. [SEO, Open Graph e Dados Estruturados (Google)](#seo-open-graph-e-dados-estruturados-google)
-4. [Back-end em Arquitetura Hexagonal](#back-end-em-arquitetura-hexagonal)
-5. [Gateways de Pagamento com Fallback](#gateways-de-pagamento-com-fallback)
-6. [Como Rodar o Projeto](#como-rodar-o-projeto)
-7. [Testes Automatizados](#testes-automatizados)
-8. [Convenções do Projeto](#convenções-do-projeto)
+1. [Objetivo da Aplicação](#objetivo-da-aplicação)
+2. [Tecnologias Utilizadas](#tecnologias-utilizadas)
+3. [Principais Funcionalidades](#principais-funcionalidades)
+4. [Integração com os Gateways de Pagamento](#integração-com-os-gateways-de-pagamento)
+5. [Arquitetura do Projeto](#arquitetura-do-projeto)
+6. [Documentação da API](#documentação-da-api)
+7. [Configuração das Variáveis de Ambiente](#configuração-das-variáveis-de-ambiente)
+8. [Como Executar Localmente](#como-executar-localmente)
+9. [Testes Automatizados](#testes-automatizados)
+10. [Utilização de Inteligência Artificial](#utilização-de-inteligência-artificial)
+11. [Convenções do Projeto](#convenções-do-projeto)
 
 ---
 
-## Arquitetura Geral
+## Objetivo da Aplicação
+
+Oferecer uma experiência completa de compra online de eletrônicos — desde a descoberta de produtos por categoria e busca instantânea (`Ctrl+K`), passando pela validação de estoque em tempo real no carrinho e preenchimento automático de endereço via **ViaCEP**, até o checkout com processamento assíncrono via fila de pagamentos e acompanhamento transparente do status e histórico de transações.
+
+---
+
+## Tecnologias Utilizadas
+
+### Front-end (`client/`)
+- **Next.js 16.4 (App Router)** + **React 19** + **TypeScript** (tipagem estrita, zero `any`)
+- **TanStack React Query** (cache, paginação e polling automático do status de pagamento)
+- **Axios** (`baseApi` com interceptor de autenticação e renovação automática via refresh token)
+- **Sass (CSS Modules)** + variáveis CSS para **Dark / Light Mode**
+- **i18next / react-i18next** (textos centralizados em `pt-BR`)
+- **ViaCEP** (preenchimento automático de endereço a partir do CEP)
+- **Vitest** + **Testing Library** + **Happy DOM**
+
+### Back-end (`server/`)
+- **Node.js 24** + **Express 5** + **TypeScript** (Arquitetura Hexagonal / Ports & Adapters)
+- **PostgreSQL 16** (`pg`) com migrations SQL versionadas e seeders idempotentes (com fallback em memória para desenvolvimento rápido)
+- **Zod** (validação de contratos de entrada com erros detalhados por campo)
+- **JWT (`jsonwebtoken`)** + **bcryptjs** + **cookie-parser** (refresh token em cookie `HttpOnly` com rotação e hash SHA-256)
+- **compression** (compressão HTTP gzip/deflate para menor latência)
+- **Vitest** + **Supertest**
+
+### Infraestrutura
+- **Docker** (builds multi-stage em `node:24-alpine` para `server` e `client`)
+- **Docker Compose** (`postgres` + `server` + `client`)
+
+---
+
+## Principais Funcionalidades
+
+- **Catálogo de produtos e categorias**: listagem paginada com cache de leitura no back-end, página dedicada por categoria (`/categories` e `/categories/[category]`) e página de detalhe do produto (`/products/[slug]`) com galeria, especificações e avaliações de clientes.
+- **Busca global (`Ctrl+K` / `⌘K`)**: modal com backdrop blur para localizar produtos e categorias rapidamente.
+- **Carrinho com validação de estoque em tempo real**: cada adição/incremento valida disponibilidade diretamente na API (`POST /cart/validate`).
+- **Autenticação completa**: cadastro (`POST /auth/register`), login (`POST /auth/login`), renovação silenciosa de sessão (`POST /auth/refresh` em cookie `HttpOnly`) e logout (`POST /auth/logout`).
+- **Checkout completo (estilo Mercado Livre / Shopee)**:
+  - Consulta automática de endereço via **ViaCEP** ao digitar os 8 dígitos do CEP (usuário preenche apenas número e complemento).
+  - Máscaras e validações em tempo real (CPF, CEP, cartão de crédito, validade e CVV) com exibição clara dos erros por campo.
+  - Escolha entre **Pix**, **Cartão de Crédito** (com parcelamento) e **Boleto**.
+  - Acompanhamento em tempo real do status da transação (`PENDING` → `APPROVED` / `FAILED`) sem travar o carrinho em caso de falha.
+- **Central da Conta (`/account`)**: perfil do usuário com avatar personalizável por cor e histórico paginado de transações.
+- **UX e SEO**: Dark/Light Mode persistido, notificações Toast com barra de progresso animada, blur no fundo de modais, renderização híbrida (**SSG + ISR + PPR + CSR**), Open Graph dinâmico (`opengraph-image.tsx`), `robots.txt`, `sitemap.xml` e dados estruturados **JSON-LD** (`BreadcrumbList`, `Product`, `FAQPage`).
+
+---
+
+## Integração com os Gateways de Pagamento
+
+### Gateways escolhidos
+Foram integrados **ambos os gateways indicados no desafio** em uma estratégia de resiliência **Primary → Fallback**, orquestrada pelo `ResilientPaymentGateway` (`server/src/modules/payments/adapters/out/gateways/resilient-payment.gateway.ts`):
+
+1. **Gateway Primário — Juntos Se Faz (Staging)**
+   - Documentação consultada: `https://www.juntosefaz.com.br/gateway/docs`
+   - Adapter: `server/src/modules/payments/adapters/out/gateways/juntos-se-faz.gateway.ts`
+   - Endpoint utilizado: `POST {JUNTOS_SE_FAZ_API_URL}/payments` (Base URL de staging: `https://www.juntosefaz.com.br/gateway/api/v1`)
+   - Autenticação: `Authorization: Bearer {JUNTOS_SE_FAZ_API_KEY}`
+   - Payload enviado: `amount` (valor decimal positivo em reais), `currency` (`BRL`), `reference`, `customer_id`, `method` (`pix`, `credit_card` ou `boleto`), `description`, `status` e `metadata`.
+   - Tratamento de resposta: extrai `id` como referência externa (`externalRef`), mapeia `approved`/`pending` e trata `declined`/`failed` ou erros HTTP (401, 422, 429, 500, 503) como falha para acionar o fallback.
+
+2. **Gateway Secundário (Fallback) — Pagsmile (Sandbox)**
+   - Documentação consultada: `https://docs.pagsmile.com`
+   - Adapter: `server/src/modules/payments/adapters/out/gateways/pagsmile.gateway.ts`
+   - Endpoint utilizado: `POST {PAGSMILE_API_URL}/trade/create` (Base URL sandbox: `https://gateway-test.pagsmile.com`)
+   - Autenticação: **HTTP Basic Auth** (`Authorization: Basic Base64(app_id:security_key)`) e `Content-Type: application/json; charset=UTF-8`.
+   - Payload enviado: `app_id`, `out_trade_no`, `method` (`PIX`, `CreditCard` ou `Boleto`), `order_amount`, `order_currency`, `subject`, `content`, `timestamp` (UTC `YYYY-MM-DD HH:mm:ss`), `trade_type: "API"` e `buyer_id`.
+   - Tratamento de resposta: valida tanto o status HTTP quanto o código de negócio `code === "10000"`, extraindo `trade_no` como `externalRef`.
+
+### Fluxo assíncrono (Event-Driven + Fila) e Segurança
+```text
+Cliente ──► POST /checkout (valida Zod + estoque em paralelo)
+        ──► Salva transação como PENDING no banco
+        ──► Enfileira job na InMemoryPaymentQueue + publica evento payment.queued
+        ◄── Responde 202 Accepted imediatamente (baixa latência)
+
+Worker  ──► Consome fila FIFO
+        ──► ResilientPaymentGateway (timeout 8s por chamada)
+              ├─ 1º tenta JuntosSeFazGateway (POST /payments)
+              └─ Se falhar, tenta PagsmileGateway (POST /trade/create)
+        ──► Atualiza status no banco (APPROVED ou FAILED + failureReason)
+        ──► Publica evento payment.approved ou payment.failed
+
+Cliente ──► Faz polling em GET /transactions/:id até sair de PENDING
+```
+
+- **Sem aprovações falsas**: se nenhum gateway possuir URL/credenciais configuradas no `server/.env`, o pagamento falha honestamente com `PAYMENT_GATEWAY_UNAVAILABLE` (a menos que `PAYMENT_SANDBOX_MODE=true` seja habilitado explicitamente em ambiente de desenvolvimento — bloqueado automaticamente em `NODE_ENV=production`).
+- **Isolamento de credenciais**: URLs, tokens e chaves existem **exclusivamente** no servidor (`server/.env`) e nunca são enviados ao front-end nem expostos em mensagens de erro.
+
+---
+
+## Arquitetura do Projeto
 
 ```text
 .
-├── client/                  # Front-end Next.js 16 + React 19 + React Query + Axios + Sass + i18next
-│   └── src/
-│       ├── api/             # baseApi (Axios + refresh interceptor), useLogin, useRegister, useProducts, useTransactions
-│       ├── app/             # Rotas App Router, layouts com generateMetadata/generateStaticParams, OG, robots e sitemap
-│       ├── components/      # UI desacoplada (index.tsx, props.ts, styles.module.scss)
-│       ├── entities/        # Entidades de domínio no client (Product, ProductHighlight, ProductReview, Transaction, User)
-│       ├── enum/            # Enums centralizados (endpoints, status HTTP, erros, tema, avatar, i18n)
-│       ├── hooks/           # Lógica desacoplada da UI (useAuth, useCart, useLoginForm, useRegisterForm, useSearch, useTheme, useNotificationService)
-│       ├── i18n/            # Traduções tipadas (pt-BR)
-│       ├── lib/             # Camada server-side com 'use cache' para ISR/metadata
-│       ├── providers/       # Contextos globais (Theme, I18n, Notification, Query, Auth, Cart, Search)
-│       └── styles/          # Tokens Sass + variáveis CSS (Dark/Light Mode)
-├── server/                  # Back-end Express + TypeScript (Arquitetura Hexagonal)
-│   ├── database/
-│   │   ├── migrations/      # SQL de users, refresh_tokens, products, product_reviews e transactions
-│   │   └── seeders/         # Seeders idempotentes de produtos, avaliações e transações
-│   ├── mocks/               # users.example.json (versionado) e users.json (ignorado pelo Git)
+├── client/                         # Front-end Next.js 16 + React 19 + TypeScript + Sass
 │   ├── src/
-│   │   ├── config/          # Leitura de .env, loader de mocks e catálogos de seed
-│   │   ├── modules/         # auth/, products/, payments/ (domain, application, adapters/in, adapters/out)
-│   │   └── shared/          # Enums globais, i18n (pt-BR), apiError e errorHandler
-│   └── Dockerfile           # Build multi-stage Node 24 Alpine
-├── docker-compose.yml       # Orquestração do server + perfil opcional `db` com PostgreSQL 16
-└── CONVENTIONS.md           # Guia detalhado das convenções adotadas no repositório
+│   │   ├── api/                    # baseApi (Axios + refresh), useLogin, useRegister, useProducts, useTransactions, useViaCep
+│   │   ├── app/                    # App Router: /, /categories, /categories/[category], /products/[slug], /checkout, /account
+│   │   ├── components/             # Componentes isolados (index.tsx, props.ts, styles.module.scss)
+│   │   ├── entities/               # Modelos de domínio no client (Product, Transaction, User, etc.)
+│   │   ├── enum/                   # Enums centralizados (endpoints, métodos de pagamento, status, tema, i18n)
+│   │   ├── hooks/                  # Hooks de estado/lógica (useAuth, useCart, useTheme, useNotificationService, etc.)
+│   │   ├── i18n/                   # Dicionário tipado pt-BR
+│   │   ├── lib/                    # Camada server-side com 'use cache' para SSG/ISR e metadata
+│   │   ├── providers/              # Contextos globais (Theme, I18n, Notification, Query, Auth, Cart, Search)
+│   │   └── utils/                  # Máscaras e validações (validateCheckout, formatPrice)
+│   └── Dockerfile                  # Build multi-stage Node 24 Alpine
+├── server/                         # Back-end Express 5 + TypeScript (Arquitetura Hexagonal)
+│   ├── database/
+│   │   ├── migrations/             # Migrations SQL 001–006 (users, refresh_tokens, products, reviews, transactions)
+│   │   ├── seeders/                # Seeders idempotentes
+│   │   └── migrate.ts              # Runner CLI de migrations
+│   ├── mocks/                      # users.example.json (versionado) e users.json (ignorado pelo Git)
+│   ├── src/
+│   │   ├── config/                 # Carregamento seguro de env e catálogos de seed
+│   │   ├── modules/                # auth/, products/, payments/ (domain, application, adapters/in, adapters/out)
+│   │   └── shared/                 # Enums, i18n (pt-BR), event-bus, cache em memória e errorHandler
+│   ├── tests/                      # Testes unitários e de integração (Vitest + Supertest)
+│   └── Dockerfile                  # Build multi-stage Node 24 Alpine
+├── docker-compose.yml              # Orquestração completa: postgres + server + client
+├── CONVENTIONS.md                  # Padrões de código e organização do repositório
+└── README.md
 ```
 
 ---
 
-## Abordagem Híbrida de Renderização (SSG + ISR + PPR + CSR)
+## Documentação da API
 
-O front-end utiliza **Next.js 16** com `cacheComponents: true` e `partialPrefetching: true` (`client/next.config.ts`), combinando renderização estática no build, revalidação incremental sob demanda (ISR) e hidratação dinâmica no cliente conforme o perfil de cada rota:
+Base URL local: `http://localhost:3333`
 
-| Rota | Estratégia | Por que essa estratégia? |
-| :--- | :--- | :--- |
-| `/` | **SSG + Hidratação Client** | Entrega o shell HTML, hero, categorias, bloco FAQ e JSON-LD instantaneamente; o catálogo e o estoque são sincronizados via React Query. |
-| `/categories` | **SSG (`Static`)** | Vitrine de categorias com conteúdo estável, pré-renderizada 100% no build. |
-| `/categories/[category]` | **SSG + ISR (`generateStaticParams` + `generateMetadata`)** | Pré-renderiza no build todas as categorias conhecidas (`wearables`, `audio`, `computers`, `mobile`, `accessories`) com título, `canonical` e Open Graph dedicados. Categorias adicionadas futuramente são renderizadas sob demanda e cacheadas via ISR. |
-| `/products/[slug]` | **SSG + ISR (`'use cache'` + `cacheLife('hours')`)** | Pré-renderiza os produtos principais no build com metadata e imagem OG individuais. Novos produtos criados no banco entram automaticamente sob demanda (Partial Prerender + ISR) e são revalidados periodicamente em cache (`hours`), enquanto preço/estoque/carrinho continuam validados em tempo real na API. |
-| `/account` | **CSR privado (`noindex, nofollow`)** | Página autenticada com dados pessoais (perfil, cor de avatar e histórico de transações). Não deve ser indexada nem cacheada publicamente. |
+### Saúde e Status
+| Método | Rota | Auth | Descrição |
+| :--- | :--- | :---: | :--- |
+| `GET` | `/health` | Pública | Healthcheck da API (`{ "status": "ok" }`). |
+| `GET` | `/store/status` | Opcional | Retorna status da loja e se há usuário autenticado. |
 
-### Como funciona o cache server-side para ISR
+### Autenticação (`/auth`)
+| Método | Rota | Auth | Descrição |
+| :--- | :--- | :---: | :--- |
+| `POST` | `/auth/register` | Pública | Cria conta (`name`, `email`, `password`), retorna `accessToken` e define cookie `HttpOnly` `refresh_token`. |
+| `POST` | `/auth/login` | Pública | Autentica usuário (`email`, `password`), retorna `accessToken` + cookie `refresh_token`. |
+| `POST` | `/auth/refresh` | Cookie | Rotaciona o `refresh_token` e emite novo `accessToken`. |
+| `POST` | `/auth/logout` | Cookie | Revoga o refresh token atual e remove o cookie. |
+| `GET` | `/auth/me` | Bearer | Retorna os dados públicos do usuário autenticado. |
+| `PATCH` | `/auth/password` | Bearer | Valida a senha atual (`currentPassword`) e atualiza o hash bcrypt para `newPassword`. |
 
-O módulo `client/src/lib/seo-catalog.ts` utiliza a diretiva `'use cache'` do Next.js 16 com `cacheLife('hours')`:
-- Durante o build ou na primeira visita de um novo produto, consulta `GET /products/:slug` no servidor Express para gerar `<title>`, `<meta name="description">`, `canonical` e `og:image` reais do produto.
-- Caso o build rode em ambiente offline (sem a API no ar), faz fallback automático para o catálogo estático de metadados, garantindo builds determinísticos em CI/CD.
+### Produtos e Carrinho
+| Método | Rota | Auth | Descrição |
+| :--- | :--- | :---: | :--- |
+| `GET` | `/products?page=1&limit=12&category=&q=` | Opcional | Lista produtos paginados (com cache de leitura e `Cache-Control`). |
+| `GET` | `/products/:idOrSlug` | Opcional | Retorna detalhes do produto e avaliações de clientes. |
+| `POST` | `/cart/validate` | Opcional | Valida disponibilidade de estoque para `{ productId, quantity }`. |
 
----
-
-## SEO, Open Graph e Dados Estruturados (Google)
-
-- **Metadata global e por rota**:
-  - `metadataBase` configurável via `NEXT_PUBLIC_SITE_URL`, `title.template` (`%s | Juntos se Faz`), `keywords`, `canonical`, `robots`/`googleBot` (`max-image-preview: 'large'`), `openGraph` (`pt_BR`) e `twitter` (`summary_large_image`).
-- **Imagem Open Graph dinâmica**:
-  - `client/src/app/opengraph-image.tsx` gera automaticamente uma imagem `1200x630` via `next/og` na identidade visual da loja para pré-visualizações em WhatsApp, LinkedIn, X e Slack.
-  - Nas páginas `/products/[slug]`, `generateMetadata` sobrescreve `openGraph.images` com a foto real do produto.
-- **Indexação automática**:
-  - `client/src/app/robots.ts`: permite indexação de `/`, `/categories/` e `/products/`, bloqueia `/account` e aponta para `/sitemap.xml`.
-  - `client/src/app/sitemap.ts`: gera `/sitemap.xml` com a home, categorias e páginas de produtos.
-- **Dados estruturados JSON-LD (Schema.org)**:
-  - **`BreadcrumbList`**: emitido automaticamente pelo componente `<Breadcrumb />` em `/categories`, `/categories/[category]`, `/products/[slug]` e `/account`.
-  - **`Product` + `Offer` + `AggregateRating` + `Review`**: emitido em `/products/[slug]` com preço em `BRL`, disponibilidade (`InStock`/`OutOfStock`), nota média e avaliações dos clientes.
-  - **`FAQPage`**: emitido na Home pelo bloco institucional `<StoreSeoSection />` em 2 colunas.
-
----
-
-## Back-end em Arquitetura Hexagonal
-
-Cada módulo (`auth`, `products`, `payments`) separa estritamente:
-- **`domain/`**: entidades, value objects, erros de domínio e ports (interfaces de repositório, hash, token e gateway).
-- **`application/use-cases/`**: regras de negócio independentes de framework (`LoginUseCase`, `RegisterUseCase`, `RefreshTokenUseCase`, `LogoutUseCase`, `ListProductsUseCase`, `GetProductDetailUseCase`, `ValidateCartItemUseCase`, `CheckoutUseCase`, `ListUserTransactionsUseCase`).
-- **`adapters/out/`**: implementações intercambiáveis (`Postgres*Repository` via `SqlClient`, `InMemory*Repository`, `BcryptPasswordHasher`, `JwtTokenService`, gateways de pagamento).
-- **`adapters/in/http/`**: rotas, controllers, contratos Zod e middlewares `requireAuth` (rotas protegidas) e `optionalAuth` (rotas públicas que adaptam a resposta quando há sessão).
-
-### Fluxo de Autenticação
-- `POST /auth/login` e `POST /auth/register`: devolvem `accessToken` (JWT curto) no JSON e gravam `refresh_token` em cookie **`HttpOnly`** (`SameSite=Lax`, `Path=/auth`), armazenando apenas o hash SHA-256 no repositório.
-- `POST /auth/refresh`: rotaciona o refresh token e revoga o anterior.
-- `POST /auth/logout`: revoga o refresh token e limpa o cookie.
-- No client, o interceptor Axios em `client/src/api/baseApi/client.ts` anexa `Authorization: Bearer <token>` automaticamente e, ao receber `401`, executa `POST /auth/refresh` (com deduplicação de chamadas simultâneas) e refaz a requisição original.
+### Pagamentos e Transações
+| Método | Rota | Auth | Descrição |
+| :--- | :--- | :---: | :--- |
+| `POST` | `/checkout` | Bearer | Valida itens/entrega/cartão (Zod), cria transação `PENDING`, enfileira pagamento e retorna `202 Accepted`. |
+| `GET` | `/transactions?page=1&limit=5` | Bearer | Lista histórico paginado de transações do usuário autenticado. |
+| `GET` | `/transactions/:id` | Bearer | Consulta o status atualizado (`PENDING`, `APPROVED`, `FAILED`) e detalhes de uma transação específica. |
 
 ---
 
-## Gateways de Pagamento com Fallback
+## Configuração das Variáveis de Ambiente
 
-O módulo `server/src/modules/payments` implementa o padrão **Primary → Fallback** via `ResilientPaymentGateway`:
-1. Tenta processar a cobrança no gateway primário (**Juntos Se Faz**).
-2. Em caso de falha/indisponibilidade, aciona automaticamente o gateway secundário (**Pagsmile**).
-3. Todas as URLs e credenciais vivem exclusivamente em variáveis de ambiente no servidor (`server/.env.example`) e nunca são expostas ao front-end ou nas respostas HTTP.
+Copie `server/.env.example` para `server/.env` e preencha as credenciais desejadas (**nunca versione `server/.env`**):
+
+| Variável | Obrigatória | Padrão | Descrição |
+| :--- | :---: | :--- | :--- |
+| `PORT` | Não | `3333` | Porta HTTP do servidor Express. |
+| `NODE_ENV` | Não | `development` | Ambiente (`development`, `test`, `production`). |
+| `CORS_ORIGIN` | Não | `http://localhost:3000` | Origem permitida para CORS com credenciais. |
+| `JWT_SECRET` | Em prod | dev-only | Segredo de assinatura do access token JWT. |
+| `JWT_REFRESH_SECRET` | Em prod | dev-only | Segredo de assinatura do refresh token JWT. |
+| `JWT_EXPIRES_IN_SECONDS` | Não | `900` | Tempo de expiração do access token (15 min). |
+| `JWT_REFRESH_EXPIRES_IN_SECONDS` | Não | `604800` | Tempo de expiração do refresh token (7 dias). |
+| `BCRYPT_SALT_ROUNDS` | Não | `10` | Custo do hash bcrypt para senhas. |
+| `DATABASE_URL` | Não | *(vazio)* | String de conexão PostgreSQL. Quando omitida fora do Docker, usa repositórios em memória. |
+| `JUNTOS_SE_FAZ_API_URL` | Gateway 1 | *(vazio)* | Base URL do gateway Juntos Se Faz (`https://www.juntosefaz.com.br/gateway/api/v1`). |
+| `JUNTOS_SE_FAZ_API_KEY` | Gateway 1 | *(vazio)* | Token Bearer da conta Juntos Se Faz Staging. |
+| `PAGSMILE_API_URL` | Gateway 2 | *(vazio)* | Base URL da Pagsmile (`https://gateway-test.pagsmile.com`). |
+| `PAGSMILE_APP_ID` | Gateway 2 | *(vazio)* | `app_id` da aplicação Pagsmile. |
+| `PAGSMILE_SECURITY_KEY` | Gateway 2 | *(vazio)* | `security_key` da aplicação Pagsmile. |
+| `PAYMENT_SANDBOX_MODE` | Não | `false` | Se `true` em desenvolvimento, permite simular aprovação local quando nenhum gateway está configurado (bloqueado em produção). |
+
+No front-end (`client/`), as variáveis opcionais são:
+- `NEXT_PUBLIC_API_URL` (padrão `http://localhost:3333`)
+- `NEXT_PUBLIC_SITE_URL` (padrão `http://localhost:3000`)
 
 ---
 
-## Como Rodar o Projeto
+## Como Executar Localmente
 
-### 1. Desenvolvimento local (sem precisar subir PostgreSQL)
+### Opção 1 — Docker Compose (recomendado: sobe PostgreSQL 16 + Server + Client)
 
-Quando `DATABASE_URL` não está definida, o servidor utiliza automaticamente repositórios em memória com produtos, avaliações, transações e os usuários de `server/mocks/users.json` (arquivo ignorado pelo Git; copie `server/mocks/users.example.json` se necessário).
+1. Crie `server/.env` a partir de `server/.env.example` e informe suas credenciais de staging do gateway (ex.: `JUNTOS_SE_FAZ_API_URL` e `JUNTOS_SE_FAZ_API_KEY`).
+2. Na raiz do projeto, execute:
+   ```bash
+   docker compose up --build -d
+   ```
+   As migrations SQL em `server/database/migrations/` são aplicadas automaticamente na inicialização do PostgreSQL.
+3. *(Opcional)* Popule o banco com os seeders idempotentes de produtos, avaliações e transações:
+   ```bash
+   cd server
+   yarn install
+   yarn seed:all
+   ```
+4. Acesse:
+   - **Front-end**: `http://localhost:3000`
+   - **API**: `http://localhost:3333/health`
 
-**Terminal 1 — Server (porta 3333):**
+### Opção 2 — Execução manual com Yarn (Node.js 24+)
+
+**Back-end (`server/`):**
 ```bash
 cd server
+cp .env.example .env
 yarn install
-yarn dev
+# Se configurou DATABASE_URL no .env:
+yarn db:setup   # roda todas as migrations + seeders
+yarn dev        # inicia em http://localhost:3333
 ```
 
-**Terminal 2 — Client (porta 3000):**
+**Front-end (`client/`):**
 ```bash
 cd client
 yarn install
-yarn dev
+yarn dev        # inicia em http://localhost:3000
 ```
 
-Acesse `http://localhost:3000` (credencial demo padrão: `demo@juntossefaz.com` / `Senha@123`).
-
-### 2. Rodando com Docker (e PostgreSQL opcional)
-
-Somente o servidor com mocks:
-```bash
-docker compose up --build
-```
-
-Com PostgreSQL 16 (aplicando todas as migrations automaticamente) + seeders:
-```bash
-# Descomente DATABASE_URL em docker-compose.yml e suba com o perfil db:
-docker compose --profile db up --build
-
-# Em outro terminal, popule o banco com os seeders idempotentes:
-cd server
-yarn seed:products
-yarn seed:reviews
-yarn seed:transactions
-```
+> **Conta de demonstração (modo in-memory):** `demo@juntossefaz.com` / `Senha@123` (ou crie uma nova conta diretamente pelo botão **Entrar → Criar conta**).
 
 ---
 
 ## Testes Automatizados
 
-Os testes rodam integralmente sem depender de banco de dados ativo (usando repositórios em memória, fakes e adapter Axios fake):
+Toda a suíte roda de forma isolada e determinística (sem depender de banco externo ou internet):
 
 ```bash
-# Back-end (46 testes — domínio, casos de uso, bcrypt, JWT, fallback de pagamento e rotas HTTP)
+# Back-end — 50 testes (domínio, casos de uso, bcrypt, JWT, gateways Juntos Se Faz & Pagsmile, fallback, fila assíncrona e rotas HTTP)
 cd server
 yarn typecheck
 yarn test
 
-# Front-end (36 testes — baseApi + refresh interceptor, mutations, hooks, carrinho, tema, avatar e Ctrl+K)
+# Front-end — 36 testes (baseApi + interceptor de refresh, mutations, hooks, carrinho, tema, avatar e modal de busca)
 cd client
 yarn typecheck
 yarn lint
@@ -174,6 +275,24 @@ yarn build
 
 ---
 
+## Utilização de Inteligência Artificial
+
+Em conformidade com a **Seção 8 do desafio**, segue a documentação transparente do uso de ferramentas de Inteligência Artificial durante o desenvolvimento:
+
+- **Ferramenta utilizada:** **Google Antigravity** (assistente agêntico de desenvolvimento integrado ao ambiente local).
+- **Etapas em que foi utilizada:**
+  - Estruturação inicial da arquitetura hexagonal no back-end e scaffolding dos módulos (`auth`, `products`, `payments`).
+  - Apoio na criação de componentes de interface no front-end, estilos Sass (Dark/Light Mode, animações de Toast e blur em modais), internacionalização (`i18next`) e SEO (`generateMetadata`, JSON-LD, Open Graph).
+  - Apoio na escrita da integração com os gateways (**Juntos Se Faz** e **Pagsmile**), integração com **ViaCEP**, fila assíncrona de pagamentos, migrations SQL, `Dockerfile`/`docker-compose.yml` e testes automatizados.
+  - Revisão e consolidação desta documentação (`README.md` e `CONVENTIONS.md`).
+- **Finalidade da utilização:** Acelerar a criação de boilerplate, manter padronização estrita de tipagem TypeScript (sem `any`), explorar boas práticas de resiliência (fallback entre gateways, processamento assíncrono, refresh token `HttpOnly`) e ampliar a cobertura de testes unitários e de integração dentro do prazo do desafio.
+- **Revisão, validação e testes realizados pelo candidato:**
+  - Todas as decisões de produto, layout, fluxo de checkout, segurança e regras de negócio foram direcionadas, revisadas e ajustadas manualmente durante o desenvolvimento.
+  - Bugs identificados em testes manuais reais no navegador (como fallback silencioso aprovando pagamentos sem URL configurada, estado residual no checkout após compra concluída, ajustes de endereço via ViaCEP e configuração de banco/Docker) foram diagnosticados e corrigidos iterativamente.
+  - Todo o código foi validado com `tsc --noEmit`, `eslint`, build de produção (`next build` e `tsc && tsc-alias`), execução completa dos **86 testes automatizados** (`50` no back-end e `36` no front-end) e validação em containers reais via `docker compose up --build`.
+
+---
+
 ## Convenções do Projeto
 
-Consulte [CONVENTIONS.md](./CONVENTIONS.md) para a lista completa de padrões de pasta, nomenclatura (`props.ts`, `entities/`, `enum/`, `queryKeys.ts`), JSDoc em inglês, i18n e boas práticas seguidas no repositório.
+Consulte [CONVENTIONS.md](./CONVENTIONS.md) para detalhes sobre estrutura de pastas, separação de `props.ts`, entidades, enums centralizados, JSDoc, i18n e boas práticas seguidas no repositório.

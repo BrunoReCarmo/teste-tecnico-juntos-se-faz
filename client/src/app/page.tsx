@@ -5,24 +5,18 @@ import { Suspense, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProducts, type Product } from '@/api/useProducts';
 import CategoryGrid from '@/components/CategoryGrid';
+import ErrorFeedback from '@/components/ErrorFeedback';
 import Footer from '@/components/Footer';
 import Pagination from '@/components/Pagination';
 import ProductCard from '@/components/ProductCard';
 import ProductDetailPanel from '@/components/ProductDetailPanel';
+import { ProductCardSkeletonGrid } from '@/components/Skeleton';
 import StoreSeoSection from '@/components/StoreSeoSection';
 import StoreSidebar from '@/components/StoreSidebar';
+import { CATALOG_PAGE_SIZE, CATEGORY_LIST } from '@/constants';
 import { I18nNamespace, ProductCategory } from '@/enum';
 import { useCart } from '@/hooks/useCart';
 import styles from './page.module.scss';
-
-const CATEGORY_LIST: readonly ProductCategory[] = [
-  ProductCategory.ALL,
-  ProductCategory.WEARABLES,
-  ProductCategory.AUDIO,
-  ProductCategory.COMPUTERS,
-  ProductCategory.MOBILE,
-  ProductCategory.ACCESSORIES,
-];
 
 function parseCategoryParam(raw: string | null): ProductCategory {
   if (raw !== null && (CATEGORY_LIST as readonly string[]).includes(raw)) {
@@ -40,7 +34,7 @@ function HomeContent() {
   const [page, setPage] = useState(1);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
-  const { data, isLoading, isError } = useProducts({ category, page, limit: 6 });
+  const { data, isLoading, isError, error, refetch } = useProducts({ category, page, limit: CATALOG_PAGE_SIZE });
   const { addItem, validatingProductId } = useCart();
 
   const products = useMemo<readonly Product[]>(() => data?.products ?? [], [data]);
@@ -95,11 +89,14 @@ function HomeContent() {
           </div>
 
           {isLoading ? (
-            <p className={styles.stateMessage}>{t('loading')}</p>
+            <ProductCardSkeletonGrid count={6} />
           ) : isError ? (
-            <p className={styles.stateMessage} role="alert">
-              {t('store.loadError')}
-            </p>
+            <ErrorFeedback
+              statusCode={error?.status}
+              title={t('store.loadError')}
+              description={error?.message}
+              onRetry={() => void refetch()}
+            />
           ) : products.length === 0 ? (
             <p className={styles.stateMessage}>{t('store.emptyCatalog')}</p>
           ) : (

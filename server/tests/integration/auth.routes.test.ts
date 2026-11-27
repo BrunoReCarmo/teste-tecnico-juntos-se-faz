@@ -177,6 +177,45 @@ describe('Auth & Store HTTP flow (integração, sem banco)', () => {
     expect(dupRes.body.error.code).toBe('EMAIL_ALREADY_IN_USE');
   });
 
+  it('PATCH /auth/password valida senha atual, atualiza o hash e exige a nova senha no próximo login', async () => {
+    await request(app)
+      .patch('/auth/password')
+      .send({ currentPassword: VALID_PASSWORD, newPassword: 'NovaSenha@123' })
+      .expect(401);
+
+    const loginRes = await request(app)
+      .post('/auth/login')
+      .send({ email: 'maria@example.com', password: VALID_PASSWORD })
+      .expect(200);
+    const token = loginRes.body.accessToken as string;
+
+    // Senha atual incorreta -> 401
+    await request(app)
+      .patch('/auth/password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ currentPassword: 'SenhaErrada@1', newPassword: 'NovaSenha@123' })
+      .expect(401);
+
+    // Senha atual correta -> 200
+    const changeRes = await request(app)
+      .patch('/auth/password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ currentPassword: VALID_PASSWORD, newPassword: 'NovaSenha@123' })
+      .expect(200);
+    expect(changeRes.body.message).toBe('Senha atualizada com sucesso.');
+
+    // Senha antiga não funciona mais; nova senha funciona
+    await request(app)
+      .post('/auth/login')
+      .send({ email: 'maria@example.com', password: VALID_PASSWORD })
+      .expect(401);
+
+    await request(app)
+      .post('/auth/login')
+      .send({ email: 'maria@example.com', password: 'NovaSenha@123' })
+      .expect(200);
+  });
+
   describe('validação de entrada (400)', () => {
     it.each([
       ['corpo vazio', {}, ['email', 'password']],
@@ -212,6 +251,7 @@ describe('POST /auth/login (falhas de infraestrutura)', () => {
       },
       findById: async () => null,
       create: async () => undefined,
+      updatePassword: async () => undefined,
     };
     const app = createApp({
       auth: {

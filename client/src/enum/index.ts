@@ -7,6 +7,7 @@ export {
   StorageKey,
   TokenType,
 } from './auth.enum';
+export { AccountTab } from './account.enum';
 export { AvatarColor } from './avatar.enum';
 export { ContentType, HttpStatus } from './http.enum';
 export { I18nNamespace, Locale } from './i18n.enum';
