@@ -1,42 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import type { ProductHighlightIcon } from '@/api/useProducts';
+import HighlightGlyph from '@/components/HighlightGlyph';
 import { I18nNamespace } from '@/enum';
 import { formatPrice } from '@/utils/formatPrice';
 import type { ProductDetailPanelProps } from './props';
 import styles from './styles.module.scss';
-
-function HighlightGlyph({ icon }: { readonly icon: ProductHighlightIcon }) {
-  switch (icon) {
-    case 'moon':
-      return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />
-        </svg>
-      );
-    case 'battery':
-      return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="2" y="7" width="18" height="10" rx="2" />
-          <path d="M22 11v2" />
-        </svg>
-      );
-    case 'cpu':
-      return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="6" y="6" width="12" height="12" rx="2" />
-          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
-        </svg>
-      );
-    default:
-      return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
-        </svg>
-      );
-  }
-}
 
 export default function ProductDetailPanel({ product, isAdding, onAddToCart }: ProductDetailPanelProps) {
   const { t } = useTranslation(I18nNamespace.COMMON);
@@ -78,6 +48,9 @@ export default function ProductDetailPanel({ product, isAdding, onAddToCart }: P
         </div>
 
         <p className={styles.description}>{product.description}</p>
+        <Link href={`/products/${product.slug}`} className={styles.detailLink}>
+          {t('store.viewFullDetails')}
+        </Link>
       </div>
 
       <button

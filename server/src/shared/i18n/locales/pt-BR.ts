@@ -9,8 +9,13 @@ export const ptBRMessages: Readonly<Record<MessageKey, string>> = {
   // Auth
   [MessageKey.AUTH_EMAIL_REQUIRED]: 'E-mail é obrigatório.',
   [MessageKey.AUTH_EMAIL_INVALID]: 'E-mail inválido.',
+  [MessageKey.AUTH_EMAIL_ALREADY_IN_USE]: 'Este e-mail já está cadastrado.',
+  [MessageKey.AUTH_NAME_REQUIRED]: 'Nome é obrigatório.',
+  [MessageKey.AUTH_NAME_MIN_LENGTH]: 'Nome deve ter pelo menos {{min}} caracteres.',
   [MessageKey.AUTH_PASSWORD_REQUIRED]: 'Senha é obrigatória.',
+  [MessageKey.AUTH_PASSWORD_MIN_LENGTH]: 'Senha deve ter pelo menos {{min}} caracteres.',
   [MessageKey.AUTH_PASSWORD_MAX_LENGTH]: 'Senha deve ter no máximo {{max}} caracteres.',
+  [MessageKey.AUTH_REGISTER_INVALID_BODY]: 'Dados de cadastro inválidos.',
   [MessageKey.AUTH_INVALID_CREDENTIALS]: 'E-mail ou senha inválidos.',
   [MessageKey.AUTH_USER_INACTIVE]: 'Usuário inativo. Entre em contato com o suporte.',
   [MessageKey.AUTH_INVALID_USER]: 'Usuário inválido: {{reason}}',
@@ -30,4 +35,8 @@ export const ptBRMessages: Readonly<Record<MessageKey, string>> = {
   [MessageKey.PRODUCT_NOT_FOUND]: 'Produto não encontrado.',
   [MessageKey.PRODUCT_OUT_OF_STOCK_ZERO]: 'Produto indisponível no estoque no momento.',
   [MessageKey.PRODUCT_OUT_OF_STOCK_LIMITED]: 'Estoque insuficiente. Disponível: {{available}} unidade(s).',
+
+  // Pagamentos
+  [MessageKey.PAYMENT_ITEMS_REQUIRED]: 'Informe ao menos um item para finalizar a compra.',
+  [MessageKey.PAYMENT_FAILED]: 'Não foi possível processar o pagamento no momento. Tente novamente.',
 };

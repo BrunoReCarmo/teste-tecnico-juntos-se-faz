@@ -1,0 +1,94 @@
+@use '../../styles/variables' as *;
+
+.shell {
+  flex: 1;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  background: $cor-fundo;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: $espaco-8;
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-6;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-1;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: $cor-texto;
+}
+
+.subtitle {
+  font-size: $fonte-tamanho-sm;
+  color: $cor-texto-suave;
+}
+
+.productsSection {
+  padding-top: $espaco-6;
+  margin-top: $espaco-2;
+  border-top: 1px solid $cor-borda;
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-4;
+}
+
+.productsHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $espaco-3;
+}
+
+.productsTitle {
+  font-size: $fonte-tamanho-md;
+  font-weight: 800;
+  color: $cor-texto;
+}
+
+.productsCount {
+  font-size: $fonte-tamanho-xs;
+  color: $cor-texto-suave;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: $espaco-4;
+}
+
+.stateMessage {
+  padding: $espaco-6;
+  border-radius: $raio-md;
+  background: $cor-superficie;
+  border: 1px solid $cor-borda;
+  color: $cor-texto-suave;
+  font-size: $fonte-tamanho-sm;
+}
+
+@media (max-width: 1120px) {
+  .shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    flex-direction: column;
+  }
+
+  .main {
+    height: auto;
+    overflow-y: visible;
+    padding: $espaco-5 $espaco-4;
+  }
+}

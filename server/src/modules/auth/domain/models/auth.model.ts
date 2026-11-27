@@ -4,6 +4,13 @@ export interface LoginCommand {
   readonly password: string;
 }
 
+/** Comando de entrada do caso de uso de cadastro. */
+export interface RegisterCommand {
+  readonly name: string;
+  readonly email: string;
+  readonly password: string;
+}
+
 /** Representação pública (sem dados sensíveis) de um usuário autenticado. */
 export interface AuthenticatedUser {
   readonly id: string;

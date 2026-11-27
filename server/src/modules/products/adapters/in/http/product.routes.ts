@@ -11,6 +11,7 @@ export function createProductsRouter(controller: ProductController, tokenService
   const maybeAuth = optionalAuth(tokenService);
 
   router.get(PRODUCTS_ROUTE, maybeAuth, controller.list);
+  router.get(`${PRODUCTS_ROUTE}/:idOrSlug`, maybeAuth, controller.detail);
   router.post(CART_VALIDATE_ROUTE, maybeAuth, controller.validateCartItem);
 
   return router;

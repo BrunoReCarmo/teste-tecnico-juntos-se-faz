@@ -11,3 +11,16 @@ export enum ProductCategory {
   MOBILE = 'mobile',
   ACCESSORIES = 'accessories',
 }
+
+export enum HighlightIcon {
+  ACTIVITY = 'activity',
+  MOON = 'moon',
+  ALARM = 'alarm',
+  AUDIO = 'audio',
+  BATTERY = 'battery',
+  SPARK = 'spark',
+  SHIELD = 'shield',
+  CPU = 'cpu',
+  SCREEN = 'screen',
+  CAMERA = 'camera',
+}

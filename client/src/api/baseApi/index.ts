@@ -13,8 +13,10 @@ export { createHttpClient, DEFAULT_API_URL, httpClient };
 export {
   clearAccessToken,
   getAccessToken,
+  getStoredAvatarColor,
   getStoredUser,
   setAccessToken,
+  setStoredAvatarColor,
   setStoredUser,
   subscribeSessionCleared,
 } from './tokenStorage';

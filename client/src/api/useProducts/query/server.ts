@@ -2,7 +2,9 @@ import { baseApi, isRecord, type BaseApiRequestOptions } from '@/api/baseApi';
 import { ProductCategory, ProductEndpoint } from '@/enum';
 import type {
   Product,
+  ProductDetailResponse,
   ProductHighlight,
+  ProductReview,
   ProductsListResponse,
   ValidateCartItemRequest,
   ValidateCartItemResponse,
@@ -35,6 +37,27 @@ export function isProductsListResponse(value: unknown): value is ProductsListRes
   return isRecord(value) && Array.isArray(value.products) && value.products.every(isProduct);
 }
 
+function isProductReview(value: unknown): value is ProductReview {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.productId === 'string' &&
+    typeof value.authorName === 'string' &&
+    typeof value.rating === 'number' &&
+    typeof value.comment === 'string' &&
+    typeof value.createdAt === 'string'
+  );
+}
+
+export function isProductDetailResponse(value: unknown): value is ProductDetailResponse {
+  return (
+    isRecord(value) &&
+    isProduct(value.product) &&
+    Array.isArray(value.reviews) &&
+    value.reviews.every(isProductReview)
+  );
+}
+
 export function isValidateCartItemResponse(value: unknown): value is ValidateCartItemResponse {
   return (
     isRecord(value) &&
@@ -60,6 +83,17 @@ export function fetchProducts(params: FetchProductsParams = {}): Promise<Product
   return baseApi.get<ProductsListResponse>(`${ProductEndpoint.PRODUCTS}${suffix}`, {
     ...options,
     validate: isProductsListResponse,
+  });
+}
+
+/** Fetches a single product and its reviews via `GET /products/:idOrSlug`. */
+export function fetchProductDetail(
+  idOrSlug: string,
+  options: BaseApiRequestOptions = {},
+): Promise<ProductDetailResponse> {
+  return baseApi.get<ProductDetailResponse>(`${ProductEndpoint.PRODUCTS}/${encodeURIComponent(idOrSlug)}`, {
+    ...options,
+    validate: isProductDetailResponse,
   });
 }
 

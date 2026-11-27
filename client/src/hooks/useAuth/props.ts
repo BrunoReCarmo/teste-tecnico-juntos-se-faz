@@ -1,9 +1,14 @@
 import type { AuthenticatedUser, LoginResponse } from '@/api/useLogin/props';
+import type { AvatarColor } from '@/enum';
 
 /** Context value exposed by `useAuth`. */
 export interface AuthContextValue {
   /** Currently authenticated user, or `null` when signed out. */
   readonly user: AuthenticatedUser | null;
+  /** Selected background color for the user's initial avatar. */
+  readonly avatarColor: AvatarColor;
+  /** Updates and persists the user's avatar background color. */
+  readonly setAvatarColor: (color: AvatarColor) => void;
   /** Whether a user is currently authenticated. */
   readonly isAuthenticated: boolean;
   /** Whether the global login modal is currently open. */

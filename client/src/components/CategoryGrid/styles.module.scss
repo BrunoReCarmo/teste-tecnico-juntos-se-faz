@@ -1,0 +1,93 @@
+@use '../../styles/variables' as *;
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-3;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $espaco-3;
+}
+
+.title {
+  font-size: $fonte-tamanho-md;
+  font-weight: 800;
+  color: $cor-texto;
+}
+
+.showAll {
+  border: none;
+  background: transparent;
+  color: $cor-primaria;
+  font-size: $fonte-tamanho-xs;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+[data-theme='light'] .showAll {
+  color: $cor-texto;
+  text-decoration: underline;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: $espaco-3;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  border-radius: $raio-md;
+  border: 1px solid $cor-borda;
+  background: $cor-superficie;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color $transicao, transform $transicao, box-shadow $transicao;
+
+  &:hover {
+    border-color: $cor-primaria;
+    transform: translateY(-2px);
+    box-shadow: $sombra-card;
+  }
+}
+
+.active {
+  border-color: $cor-primaria;
+  box-shadow: 0 0 0 1px $cor-primaria;
+}
+
+.thumbBox {
+  width: 72px;
+  height: 68px;
+  flex-shrink: 0;
+  background: $cor-fundo;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.label {
+  padding: 0 $espaco-3;
+  font-size: $fonte-tamanho-xs;
+  font-weight: 700;
+  line-height: 1.3;
+  color: $cor-texto;
+}

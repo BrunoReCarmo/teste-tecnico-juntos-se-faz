@@ -1,11 +1,12 @@
-import type { AuthenticatedUser } from '@/api/useLogin/props';
-import { StorageKey } from '@/enum';
+import type { AuthenticatedUser } from '@/entities/user';
+import { AvatarColor, StorageKey } from '@/enum';
 
 type SessionListener = () => void;
 
 let memoryAccessToken: string | null = null;
 let memoryUser: AuthenticatedUser | null = null;
 let userLoaded = false;
+let memoryAvatarColor: AvatarColor | null = null;
 
 const listeners = new Set<SessionListener>();
 
@@ -83,6 +84,22 @@ export function clearAccessToken(): void {
   userLoaded = true;
   getStorage()?.removeItem(StorageKey.ACCESS_TOKEN);
   getStorage()?.removeItem(StorageKey.USER);
+  emitChange();
+}
+
+export function getStoredAvatarColor(): AvatarColor {
+  if (memoryAvatarColor !== null) {
+    return memoryAvatarColor;
+  }
+  const raw = getStorage()?.getItem(StorageKey.AVATAR_COLOR);
+  const valid = Object.values(AvatarColor).find((color) => color === raw);
+  memoryAvatarColor = valid ?? AvatarColor.YELLOW;
+  return memoryAvatarColor;
+}
+
+export function setStoredAvatarColor(color: AvatarColor): void {
+  memoryAvatarColor = color;
+  getStorage()?.setItem(StorageKey.AVATAR_COLOR, color);
   emitChange();
 }
 

@@ -1,0 +1,201 @@
+@use '../../styles/variables' as *;
+
+.shell {
+  flex: 1;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  background: $cor-fundo;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  width: 100%;
+  padding: $espaco-8;
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-6;
+}
+
+.backLink {
+  font-size: $fonte-tamanho-sm;
+  font-weight: 600;
+  color: $cor-texto-suave;
+
+  &:hover {
+    color: $cor-primaria;
+  }
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: $cor-texto;
+}
+
+.subtitle {
+  font-size: $fonte-tamanho-sm;
+  color: $cor-texto-suave;
+  margin-top: $espaco-1;
+}
+
+.card {
+  padding: $espaco-6;
+  border-radius: $raio-lg;
+  background: $cor-superficie;
+  border: 1px solid $cor-borda;
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-5;
+}
+
+.sectionTitle {
+  font-size: $fonte-tamanho-md;
+  font-weight: 700;
+  color: $cor-texto;
+}
+
+.profileRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $espaco-4;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: $espaco-4;
+}
+
+.userName {
+  font-size: $fonte-tamanho-lg;
+  font-weight: 700;
+  color: $cor-texto;
+}
+
+.userEmail {
+  font-size: $fonte-tamanho-sm;
+  color: $cor-texto-suave;
+}
+
+.logoutButton {
+  width: auto;
+  padding: $espaco-2 $espaco-5;
+}
+
+.paletteBlock {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-2;
+}
+
+.paletteLabel {
+  font-size: $fonte-tamanho-xs;
+  font-weight: 700;
+  color: $cor-texto-suave;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $espaco-3;
+}
+
+.swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: $raio-pill;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform $transicao, border-color $transicao;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+.swatchActive {
+  border-color: $cor-texto;
+  box-shadow: 0 0 0 3px $cor-foco;
+}
+
+.txList {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-3;
+}
+
+.txItem {
+  padding: $espaco-4;
+  border-radius: $raio-md;
+  background: $cor-fundo;
+  border: 1px solid $cor-borda;
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-2;
+}
+
+.txTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $espaco-2;
+}
+
+.txRef {
+  font-size: $fonte-tamanho-sm;
+  font-weight: 700;
+  color: $cor-texto;
+}
+
+.txStatus {
+  padding: 2px 10px;
+  border-radius: $raio-pill;
+  font-size: $fonte-tamanho-xs;
+  font-weight: 700;
+  background: $cor-sucesso-fundo;
+  color: $cor-sucesso;
+}
+
+.txItems {
+  font-size: $fonte-tamanho-xs;
+  color: $cor-texto-suave;
+}
+
+.txAmount {
+  font-size: $fonte-tamanho-md;
+  font-weight: 800;
+  color: $cor-primaria;
+}
+
+[data-theme='light'] .txAmount {
+  color: $cor-texto;
+}
+
+.empty {
+  font-size: $fonte-tamanho-sm;
+  color: $cor-texto-suave;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    flex-direction: column;
+  }
+
+  .main {
+    height: auto;
+    overflow-y: visible;
+    padding: $espaco-5 $espaco-4;
+  }
+}

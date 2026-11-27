@@ -1,25 +1,27 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import UserAvatar from '@/components/UserAvatar';
 import { I18nNamespace } from '@/enum';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
+import { useSearch } from '@/hooks/useSearch';
 import { useTheme } from '@/hooks/useTheme';
 import type { StoreSidebarProps } from './props';
 import styles from './styles.module.scss';
 
-export default function StoreSidebar({ isSearchOpen, onToggleSearch, onResetFilters }: StoreSidebarProps) {
+export default function StoreSidebar({ onResetFilters }: StoreSidebarProps) {
   const { t } = useTranslation(I18nNamespace.COMMON);
-  const { user, isAuthenticated, openLoginModal, logout } = useAuth();
+  const { user, avatarColor, isAuthenticated, openLoginModal } = useAuth();
   const { totalItems, openCart } = useCart();
+  const { isOpen: isSearchOpen, toggleSearch } = useSearch();
   const { isDark, toggleTheme } = useTheme();
-
-  const initials = user !== null ? user.name.slice(0, 2).toUpperCase() : '';
 
   return (
     <aside className={styles.rail} aria-label={t('store.brand')}>
-      <button
-        type="button"
+      <Link
+        href="/"
         className={styles.brandButton}
         onClick={onResetFilters}
         aria-label={t('store.brand')}
@@ -28,11 +30,11 @@ export default function StoreSidebar({ isSearchOpen, onToggleSearch, onResetFilt
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
         </svg>
-      </button>
+      </Link>
 
       <nav className={styles.nav}>
-        <button
-          type="button"
+        <Link
+          href="/"
           className={[styles.iconButton, !isSearchOpen ? styles.active : ''].filter(Boolean).join(' ')}
           onClick={onResetFilters}
           aria-label={t('store.brand')}
@@ -41,12 +43,12 @@ export default function StoreSidebar({ isSearchOpen, onToggleSearch, onResetFilt
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M3 9l9-6 9 6v11a1 1 0 01-1 1H4a1 1 0 01-1-1V9z" />
           </svg>
-        </button>
+        </Link>
 
         <button
           type="button"
           className={[styles.iconButton, isSearchOpen ? styles.active : ''].filter(Boolean).join(' ')}
-          onClick={onToggleSearch}
+          onClick={toggleSearch}
           aria-label={t('store.searchAriaLabel')}
           title={t('store.searchAriaLabel')}
         >
@@ -92,15 +94,13 @@ export default function StoreSidebar({ isSearchOpen, onToggleSearch, onResetFilt
 
       <div className={styles.footer}>
         {isAuthenticated && user !== null ? (
-          <button
-            type="button"
-            className={styles.avatar}
-            onClick={() => void logout()}
-            aria-label={t('store.logoutAction')}
-            title={`${user.name} — ${t('store.logoutAction')}`}
+          <Link
+            href="/account"
+            aria-label={t('store.accountAction')}
+            title={`${user.name} — ${t('store.accountAction')}`}
           >
-            {initials}
-          </button>
+            <UserAvatar name={user.name} color={avatarColor} size="sm" />
+          </Link>
         ) : (
           <button
             type="button"

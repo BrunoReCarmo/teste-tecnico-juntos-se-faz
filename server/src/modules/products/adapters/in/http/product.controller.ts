@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import type { GetProductDetailUseCase } from '@/modules/products/application/use-cases/get-product-detail.use-case';
 import type { ListProductsUseCase } from '@/modules/products/application/use-cases/list-products.use-case';
 import type { ValidateCartItemUseCase } from '@/modules/products/application/use-cases/validate-cart-item.use-case';
 import { OutOfStockError, ProductNotFoundError } from '@/modules/products/domain/errors/product.errors';
@@ -18,6 +19,7 @@ function parseCategory(raw: unknown): ProductCategory | undefined {
 export class ProductController {
   constructor(
     private readonly listProductsUseCase: ListProductsUseCase,
+    private readonly getProductDetailUseCase: GetProductDetailUseCase,
     private readonly validateCartItemUseCase: ValidateCartItemUseCase,
   ) {}
 
@@ -26,6 +28,19 @@ export class ProductController {
     const search = typeof req.query.q === 'string' ? req.query.q : undefined;
     const products = await this.listProductsUseCase.execute({ category, search });
     res.status(HttpStatus.OK).json({ products });
+  };
+
+  readonly detail = async (req: Request<{ idOrSlug: string }>, res: Response): Promise<void> => {
+    try {
+      const result = await this.getProductDetailUseCase.execute(req.params.idOrSlug);
+      res.status(HttpStatus.OK).json(result);
+    } catch (error: unknown) {
+      if (error instanceof ProductNotFoundError) {
+        res.status(HttpStatus.NOT_FOUND).json(apiError(ApiErrorCode.PRODUCT_NOT_FOUND, error.message));
+        return;
+      }
+      throw error;
+    }
   };
 
   readonly validateCartItem = async (req: Request, res: Response): Promise<void> => {

@@ -4,7 +4,9 @@ import type { ZodError } from 'zod';
 import type { LoginUseCase } from '@/modules/auth/application/use-cases/login.use-case';
 import type { LogoutUseCase } from '@/modules/auth/application/use-cases/logout.use-case';
 import type { RefreshTokenUseCase } from '@/modules/auth/application/use-cases/refresh-token.use-case';
+import type { RegisterUseCase } from '@/modules/auth/application/use-cases/register.use-case';
 import {
+  EmailAlreadyInUseError,
   InvalidCredentialsError,
   InvalidEmailError,
   InvalidTokenError,
@@ -15,7 +17,12 @@ import type { UserRepository } from '@/modules/auth/domain/ports/user-repository
 import { ApiErrorCode, HttpStatus } from '@/shared/enum';
 import { apiError, type ApiErrorBody, type ApiFieldError } from '@/shared/http/api-error';
 import { MessageKey, t } from '@/shared/i18n';
-import { loginRequestSchema, REFRESH_TOKEN_COOKIE, type LoginResponseBody } from './login.contract';
+import {
+  loginRequestSchema,
+  REFRESH_TOKEN_COOKIE,
+  registerRequestSchema,
+  type LoginResponseBody,
+} from './login.contract';
 
 type LoginRequest = Request<ParamsDictionary, LoginResponseBody | ApiErrorBody, unknown>;
 type LoginResponse = Response<LoginResponseBody | ApiErrorBody>;
@@ -39,6 +46,7 @@ function readRefreshCookie(req: Request): string | undefined {
 export class LoginController {
   constructor(
     private readonly loginUseCase: LoginUseCase,
+    private readonly registerUseCase: RegisterUseCase,
     private readonly refreshTokenUseCase: RefreshTokenUseCase,
     private readonly logoutUseCase: LogoutUseCase,
     private readonly users: UserRepository,
@@ -90,6 +98,43 @@ export class LoginController {
       }
       if (error instanceof UserInactiveError) {
         res.status(HttpStatus.FORBIDDEN).json(apiError(ApiErrorCode.USER_INACTIVE, error.message));
+        return;
+      }
+      throw error;
+    }
+  };
+
+  readonly register = async (req: LoginRequest, res: LoginResponse): Promise<void> => {
+    const parsed = registerRequestSchema.safeParse(req.body ?? {});
+
+    if (!parsed.success) {
+      res
+        .status(HttpStatus.BAD_REQUEST)
+        .json(
+          apiError(ApiErrorCode.VALIDATION_ERROR, t(MessageKey.AUTH_REGISTER_INVALID_BODY), {
+            details: toFieldErrors(parsed.error),
+          }),
+        );
+      return;
+    }
+
+    try {
+      const { refreshToken, ...session } = await this.registerUseCase.execute(parsed.data);
+      res.cookie(REFRESH_TOKEN_COOKIE, refreshToken.value, this.buildCookieOptions(refreshToken.expiresInSeconds));
+      res.status(HttpStatus.CREATED).json(session);
+    } catch (error: unknown) {
+      if (error instanceof InvalidEmailError) {
+        res
+          .status(HttpStatus.BAD_REQUEST)
+          .json(
+            apiError(ApiErrorCode.VALIDATION_ERROR, t(MessageKey.AUTH_REGISTER_INVALID_BODY), {
+              details: [{ field: 'email', message: error.message }],
+            }),
+          );
+        return;
+      }
+      if (error instanceof EmailAlreadyInUseError) {
+        res.status(HttpStatus.CONFLICT).json(apiError(ApiErrorCode.EMAIL_ALREADY_IN_USE, error.message));
         return;
       }
       throw error;

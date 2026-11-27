@@ -1,0 +1,53 @@
+@use '../../styles/variables' as *;
+
+.section {
+  padding: $espaco-6;
+  border-radius: $raio-lg;
+  background: $cor-superficie;
+  border: 1px solid $cor-borda;
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-5;
+}
+
+.heading {
+  font-size: $fonte-tamanho-lg;
+  font-weight: 800;
+  color: $cor-texto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $espaco-5 $espaco-8;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-2;
+}
+
+.question {
+  font-size: $fonte-tamanho-sm;
+  font-weight: 700;
+  color: $cor-texto;
+  line-height: 1.35;
+}
+
+.answer {
+  font-size: $fonte-tamanho-xs;
+  line-height: 1.65;
+  color: $cor-texto-suave;
+}
+
+@media (max-width: 780px) {
+  .section {
+    padding: $espaco-5 $espaco-4;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: $espaco-4;
+  }
+}

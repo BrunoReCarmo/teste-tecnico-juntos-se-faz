@@ -1,0 +1,47 @@
+@use '../../styles/variables' as *;
+
+.footer {
+  margin-top: $espaco-8;
+  padding: $espaco-6 0 $espaco-2;
+  border-top: 1px solid $cor-borda;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $espaco-4;
+}
+
+.brandBlock {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-1;
+}
+
+.brand {
+  font-size: $fonte-tamanho-sm;
+  font-weight: 800;
+  color: $cor-texto;
+}
+
+.tagline {
+  font-size: $fonte-tamanho-xs;
+  color: $cor-texto-suave;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: $espaco-4;
+  font-size: $fonte-tamanho-xs;
+  font-weight: 600;
+  color: $cor-texto-suave;
+
+  a:hover {
+    color: $cor-primaria;
+  }
+}
+
+.rights {
+  font-size: $fonte-tamanho-xs;
+  color: $cor-texto-suave;
+}

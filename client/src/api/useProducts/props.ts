@@ -1,11 +1,21 @@
 import type { Product } from '@/entities/products';
+import type { ProductReview } from '@/entities/reviews';
 
 export type { Product, ProductHighlight, ProductHighlightIcon } from '@/entities/products';
+export type { ProductReview } from '@/entities/reviews';
 
 /** Response envelope for `GET /products`. */
 export interface ProductsListResponse {
   /** List of active products matching the applied filters. */
   readonly products: readonly Product[];
+}
+
+/** Response envelope for `GET /products/:idOrSlug`. */
+export interface ProductDetailResponse {
+  /** Detailed product entity. */
+  readonly product: Product;
+  /** Customer reviews associated with the product. */
+  readonly reviews: readonly ProductReview[];
 }
 
 /** Request payload sent to `POST /cart/validate`. */

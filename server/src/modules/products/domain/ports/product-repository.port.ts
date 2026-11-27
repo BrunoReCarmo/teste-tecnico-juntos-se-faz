@@ -4,4 +4,5 @@ import type { ProductFilter } from '@/modules/products/domain/models/product.mod
 export interface ProductRepository {
   findAll(filter?: ProductFilter): Promise<Product[]>;
   findById(id: string): Promise<Product | null>;
+  findBySlug(slug: string): Promise<Product | null>;
 }

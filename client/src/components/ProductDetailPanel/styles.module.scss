@@ -1,6 +1,8 @@
 @use '../../styles/variables' as *;
 
 .panel {
+  height: 100dvh;
+  overflow-y: auto;
   width: 390px;
   flex-shrink: 0;
   display: flex;
@@ -10,6 +12,15 @@
   background: $cor-painel-detalhe;
   color: $cor-painel-detalhe-texto;
   border-left: 1px solid $cor-borda;
+}
+
+.detailLink {
+  display: inline-block;
+  margin-top: $espaco-4;
+  font-size: $fonte-tamanho-xs;
+  font-weight: 700;
+  text-decoration: underline;
+  color: $cor-painel-detalhe-texto;
 }
 
 .topBar {
@@ -175,6 +186,9 @@
 
 @media (max-width: 1120px) {
   .panel {
+    position: static;
+    height: auto;
+    overflow-y: visible;
     width: 100%;
     border-left: none;
     border-top: 1px solid $cor-borda;

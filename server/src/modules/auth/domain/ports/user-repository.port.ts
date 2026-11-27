@@ -5,4 +5,5 @@ import type { Email } from '@/modules/auth/domain/value-objects/email';
 export interface UserRepository {
   findByEmail(email: Email): Promise<User | null>;
   findById(id: string): Promise<User | null>;
+  create(user: User): Promise<void>;
 }

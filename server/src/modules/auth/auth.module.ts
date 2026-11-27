@@ -5,6 +5,7 @@ import { InMemoryRefreshTokenRepository } from '@/modules/auth/adapters/out/pers
 import { LoginUseCase } from '@/modules/auth/application/use-cases/login.use-case';
 import { LogoutUseCase } from '@/modules/auth/application/use-cases/logout.use-case';
 import { RefreshTokenUseCase } from '@/modules/auth/application/use-cases/refresh-token.use-case';
+import { RegisterUseCase } from '@/modules/auth/application/use-cases/register.use-case';
 import type { PasswordHasher } from '@/modules/auth/domain/ports/password-hasher.port';
 import type { RefreshTokenRepository } from '@/modules/auth/domain/ports/refresh-token-repository.port';
 import type { TokenService } from '@/modules/auth/domain/ports/token-service.port';
@@ -21,6 +22,7 @@ export interface AuthModuleDependencies {
 export interface AuthModule {
   readonly router: Router;
   readonly loginUseCase: LoginUseCase;
+  readonly registerUseCase: RegisterUseCase;
   readonly refreshTokenUseCase: RefreshTokenUseCase;
   readonly logoutUseCase: LogoutUseCase;
 }
@@ -29,11 +31,13 @@ export interface AuthModule {
 export function createAuthModule(deps: AuthModuleDependencies): AuthModule {
   const refreshTokens = deps.refreshTokenRepository ?? new InMemoryRefreshTokenRepository();
   const loginUseCase = new LoginUseCase(deps.userRepository, deps.passwordHasher, deps.tokenService, refreshTokens);
+  const registerUseCase = new RegisterUseCase(deps.userRepository, deps.passwordHasher, deps.tokenService, refreshTokens);
   const refreshTokenUseCase = new RefreshTokenUseCase(deps.userRepository, deps.tokenService, refreshTokens);
   const logoutUseCase = new LogoutUseCase(refreshTokens);
 
   const controller = new LoginController(
     loginUseCase,
+    registerUseCase,
     refreshTokenUseCase,
     logoutUseCase,
     deps.userRepository,
@@ -41,5 +45,5 @@ export function createAuthModule(deps: AuthModuleDependencies): AuthModule {
   );
   const router = createAuthRouter(controller, deps.tokenService);
 
-  return { router, loginUseCase, refreshTokenUseCase, logoutUseCase };
+  return { router, loginUseCase, registerUseCase, refreshTokenUseCase, logoutUseCase };
 }

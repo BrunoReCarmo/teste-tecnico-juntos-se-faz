@@ -3,16 +3,17 @@ import { useMemo } from 'react';
 import type { ApiError } from '@/api/baseApi';
 import { ProductQueryKeys } from '../queryKeys';
 import type {
+  ProductDetailResponse,
   ProductsListResponse,
   ValidateCartItemRequest,
   ValidateCartItemResponse,
 } from '../props';
 import type { UseProductsOptions } from './props';
-import { fetchProducts, postValidateCartItem } from './server';
+import { fetchProductDetail, fetchProducts, postValidateCartItem } from './server';
 
 export type { UseProductsOptions } from './props';
 
-/** Hook React Query para listar e filtrar os produtos da loja. */
+/** React Query hook to list and filter store products. */
 export function useProducts(options: UseProductsOptions = {}) {
   const { category, search, baseUrl } = options;
 
@@ -24,7 +25,18 @@ export function useProducts(options: UseProductsOptions = {}) {
   });
 }
 
-/** Hook React Query para validar disponibilidade em estoque no servidor antes de adicionar ao carrinho. */
+/** React Query hook to fetch a single product and its customer reviews by slug or ID. */
+export function useProductDetail(idOrSlug: string, baseUrl?: string) {
+  const queryKey = useMemo(() => ProductQueryKeys.detail(idOrSlug), [idOrSlug]);
+
+  return useQuery<ProductDetailResponse, ApiError>({
+    queryKey,
+    queryFn: ({ signal }) => fetchProductDetail(idOrSlug, { baseUrl, signal }),
+    enabled: idOrSlug.length > 0,
+  });
+}
+
+/** React Query mutation hook to validate item stock on the server before adding to cart. */
 export function useValidateCartItem(baseUrl?: string) {
   return useMutation<ValidateCartItemResponse, ApiError, ValidateCartItemRequest>({
     mutationKey: ProductQueryKeys.cartValidate(),

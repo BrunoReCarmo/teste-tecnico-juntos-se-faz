@@ -5,9 +5,10 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { httpClient } from '@/api/baseApi';
 import type { Product } from '@/api/useProducts';
-import { HttpStatus, NotificationType, ProductCategory, ProductEndpoint, ServerErrorCode, ThemeMode } from '@/enum';
+import { HighlightIcon, HttpStatus, NotificationType, ProductCategory, ProductEndpoint, ServerErrorCode, ThemeMode } from '@/enum';
 import { useCart } from '@/hooks/useCart';
 import { useTheme } from '@/hooks/useTheme';
+import AuthProvider from '@/providers/AuthProvider';
 import CartProvider from '@/providers/CartProvider';
 import ThemeProvider from '@/providers/ThemeProvider';
 import { createAxiosHttpError, createAxiosResponse, createWrapper } from '@/test/utils';
@@ -23,7 +24,7 @@ const SAMPLE_PRODUCT: Product = {
   rating: 4.8,
   stock: 1,
   imageUrl: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=800&q=80',
-  highlights: [{ icon: 'audio', label: 'ANC Adaptativo' }],
+  highlights: [{ icon: HighlightIcon.AUDIO, label: 'ANC Adaptativo' }],
 };
 
 describe('ThemeProvider (Dark / Light mode)', () => {
@@ -86,9 +87,11 @@ describe('CartProvider (validação de estoque no back-end)', () => {
 
     render(
       <Wrapper>
-        <CartProvider>
-          <TestHarness />
-        </CartProvider>
+        <AuthProvider>
+          <CartProvider>
+            <TestHarness />
+          </CartProvider>
+        </AuthProvider>
       </Wrapper>,
     );
 

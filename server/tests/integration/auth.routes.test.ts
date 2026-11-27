@@ -157,6 +157,26 @@ describe('Auth & Store HTTP flow (integração, sem banco)', () => {
     expect(response.body.error.code).toBe('USER_INACTIVE');
   });
 
+  it('201: POST /auth/register cria usuário, retorna sessão e rejeita e-mail duplicado com 409', async () => {
+    const createRes = await request(app)
+      .post('/auth/register')
+      .send({ name: 'João Novo', email: 'joao.novo@example.com', password: VALID_PASSWORD })
+      .expect(201);
+
+    expect(createRes.body).toMatchObject({
+      tokenType: 'Bearer',
+      user: { name: 'João Novo', email: 'joao.novo@example.com' },
+    });
+    expect(createRes.headers['set-cookie']).toBeDefined();
+
+    const dupRes = await request(app)
+      .post('/auth/register')
+      .send({ name: 'Outro João', email: 'JOAO.NOVO@example.com', password: VALID_PASSWORD })
+      .expect(409);
+
+    expect(dupRes.body.error.code).toBe('EMAIL_ALREADY_IN_USE');
+  });
+
   describe('validação de entrada (400)', () => {
     it.each([
       ['corpo vazio', {}, ['email', 'password']],
@@ -191,6 +211,7 @@ describe('POST /auth/login (falhas de infraestrutura)', () => {
         throw new Error('connection refused');
       },
       findById: async () => null,
+      create: async () => undefined,
     };
     const app = createApp({
       auth: {

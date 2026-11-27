@@ -1,15 +1,24 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
+import type { PaymentGatewayEnv } from '@/config/env';
 import { optionalAuth } from '@/modules/auth/adapters/in/http/auth.middleware';
 import { createAuthModule, type AuthModuleDependencies } from '@/modules/auth/auth.module';
+import type { PaymentGatewayPort } from '@/modules/payments/domain/ports/payment-gateway.port';
+import type { TransactionRepository } from '@/modules/payments/domain/ports/transaction-repository.port';
+import { createPaymentsModule } from '@/modules/payments/payments.module';
 import type { ProductRepository } from '@/modules/products/domain/ports/product-repository.port';
+import type { ReviewRepository } from '@/modules/products/domain/ports/review-repository.port';
 import { createProductsModule } from '@/modules/products/products.module';
 import { errorHandler } from '@/shared/http/error-handler';
 
 export interface AppOptions {
   readonly auth: AuthModuleDependencies;
   readonly productRepository?: ProductRepository;
+  readonly reviewRepository?: ReviewRepository;
+  readonly transactionRepository?: TransactionRepository;
+  readonly paymentGateway?: PaymentGatewayPort;
+  readonly paymentEnv?: PaymentGatewayEnv;
   readonly corsOrigin?: string;
 }
 
@@ -43,6 +52,16 @@ export function createApp(options: AppOptions): Express {
   app.use(
     createProductsModule({
       productRepository: options.productRepository,
+      reviewRepository: options.reviewRepository,
+      tokenService: options.auth.tokenService,
+    }).router,
+  );
+  app.use(
+    createPaymentsModule({
+      productRepository: options.productRepository,
+      transactionRepository: options.transactionRepository,
+      paymentGateway: options.paymentGateway,
+      paymentEnv: options.paymentEnv,
       tokenService: options.auth.tokenService,
     }).router,
   );

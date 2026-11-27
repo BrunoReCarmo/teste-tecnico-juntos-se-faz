@@ -1,6 +1,16 @@
-export { AuthEndpoint, ClientErrorCode, LoginField, ServerErrorCode, StorageKey, TokenType } from './auth.enum';
+export {
+  AuthEndpoint,
+  ClientErrorCode,
+  LoginField,
+  RegisterField,
+  ServerErrorCode,
+  StorageKey,
+  TokenType,
+} from './auth.enum';
+export { AvatarColor } from './avatar.enum';
 export { ContentType, HttpStatus } from './http.enum';
 export { I18nNamespace, Locale } from './i18n.enum';
 export { NotificationType } from './notification.enum';
-export { ProductCategory, ProductEndpoint } from './product.enum';
+export { PaymentEndpoint, TransactionStatus } from './payment.enum';
+export { HighlightIcon, ProductCategory, ProductEndpoint } from './product.enum';
 export { ThemeMode } from './theme.enum';

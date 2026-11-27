@@ -1,0 +1,30 @@
+@use '../../styles/variables' as *;
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $raio-pill;
+  font-weight: 800;
+  user-select: none;
+  flex-shrink: 0;
+  transition: transform $transicao, background $transicao;
+}
+
+.sm {
+  width: 38px;
+  height: 38px;
+  font-size: $fonte-tamanho-sm;
+}
+
+.md {
+  width: 48px;
+  height: 48px;
+  font-size: $fonte-tamanho-md;
+}
+
+.lg {
+  width: 72px;
+  height: 72px;
+  font-size: 1.75rem;
+}

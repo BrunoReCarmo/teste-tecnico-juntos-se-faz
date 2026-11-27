@@ -38,6 +38,14 @@ export class InvalidCredentialsError extends DomainError {
   }
 }
 
+export class EmailAlreadyInUseError extends DomainError {
+  readonly code = ApiErrorCode.EMAIL_ALREADY_IN_USE;
+
+  constructor() {
+    super(t(MessageKey.AUTH_EMAIL_ALREADY_IN_USE));
+  }
+}
+
 export class UserInactiveError extends DomainError {
   readonly code = ApiErrorCode.USER_INACTIVE;
 

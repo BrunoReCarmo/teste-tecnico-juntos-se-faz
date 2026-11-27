@@ -1,10 +1,14 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProducts, type Product } from '@/api/useProducts';
+import CategoryGrid from '@/components/CategoryGrid';
+import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
 import ProductDetailPanel from '@/components/ProductDetailPanel';
+import StoreSeoSection from '@/components/StoreSeoSection';
 import StoreSidebar from '@/components/StoreSidebar';
 import { I18nNamespace, ProductCategory } from '@/enum';
 import { useCart } from '@/hooks/useCart';
@@ -19,14 +23,22 @@ const CATEGORY_LIST: readonly ProductCategory[] = [
   ProductCategory.ACCESSORIES,
 ];
 
-export default function Home() {
+function parseCategoryParam(raw: string | null): ProductCategory {
+  if (raw !== null && (CATEGORY_LIST as readonly string[]).includes(raw)) {
+    return raw as ProductCategory;
+  }
+  return ProductCategory.ALL;
+}
+
+function HomeContent() {
   const { t } = useTranslation(I18nNamespace.COMMON);
-  const [category, setCategory] = useState<ProductCategory>(ProductCategory.ALL);
-  const [search, setSearch] = useState('');
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const category = useMemo(() => parseCategoryParam(searchParams.get('category')), [searchParams]);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
-  const { data, isLoading, isError } = useProducts({ category, search });
+  const { data, isLoading, isError } = useProducts({ category });
   const { addItem, validatingProductId } = useCart();
 
   const products = useMemo<readonly Product[]>(() => data?.products ?? [], [data]);
@@ -38,20 +50,9 @@ export default function Home() {
     return products.find((item) => item.id === selectedProductId) ?? products[0];
   }, [products, selectedProductId]);
 
-  const handleToggleSearch = useCallback(() => {
-    setIsSearchOpen((prev) => {
-      if (prev) {
-        setSearch('');
-      }
-      return !prev;
-    });
-  }, []);
-
   const handleResetFilters = useCallback(() => {
-    setCategory(ProductCategory.ALL);
-    setSearch('');
-    setIsSearchOpen(false);
-  }, []);
+    router.replace('/', { scroll: false });
+  }, [router]);
 
   const handleSelectProduct = useCallback((product: Product) => {
     setSelectedProductId(product.id);
@@ -66,11 +67,7 @@ export default function Home() {
 
   return (
     <div className={styles.shell}>
-      <StoreSidebar
-        isSearchOpen={isSearchOpen}
-        onToggleSearch={handleToggleSearch}
-        onResetFilters={handleResetFilters}
-      />
+      <StoreSidebar onResetFilters={handleResetFilters} />
 
       <main className={styles.main}>
         <div>
@@ -81,60 +78,43 @@ export default function Home() {
             <br />
             {t('store.heroLine3')}
           </h1>
-
-          <div className={styles.toolbar} style={{ marginTop: '1.5rem' }}>
-            <div className={styles.categories} role="tablist" aria-label={t('store.brand')}>
-              {CATEGORY_LIST.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={category === cat}
-                  className={[styles.categoryChip, category === cat ? styles.categoryActive : '']
-                    .filter(Boolean)
-                    .join(' ')}
-                  onClick={() => setCategory(cat)}
-                >
-                  {t(`store.categories.${cat}`)}
-                </button>
-              ))}
-            </div>
-
-            {isSearchOpen && (
-              <input
-                type="search"
-                className={styles.searchInput}
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={t('store.searchPlaceholder')}
-                aria-label={t('store.searchAriaLabel')}
-              />
-            )}
-          </div>
         </div>
 
-        {isLoading ? (
-          <p className={styles.stateMessage}>{t('loading')}</p>
-        ) : isError ? (
-          <p className={styles.stateMessage} role="alert">
-            {t('store.loadError')}
-          </p>
-        ) : products.length === 0 ? (
-          <p className={styles.stateMessage}>{t('store.emptyCatalog')}</p>
-        ) : (
-          <section className={styles.grid} aria-label={t('store.brand')}>
-            {products.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                isSelected={selectedProduct?.id === product.id}
-                isAdding={validatingProductId === product.id}
-                onSelect={handleSelectProduct}
-                onAddToCart={handleAddToCart}
-              />
-            ))}
-          </section>
-        )}
+        <CategoryGrid activeCategory={category} />
+
+        <section className={styles.productsSection} aria-label={t('store.productsSectionTitle')}>
+          <div className={styles.productsHeader}>
+            <h2 className={styles.productsTitle}>{t('store.productsSectionTitle')}</h2>
+            {!isLoading && !isError && (
+              <span className={styles.productsCount}>
+                {t('store.productsCount', { count: products.length })}
+              </span>
+            )}
+          </div>
+
+          {isLoading ? (
+            <p className={styles.stateMessage}>{t('loading')}</p>
+          ) : isError ? (
+            <p className={styles.stateMessage} role="alert">
+              {t('store.loadError')}
+            </p>
+          ) : products.length === 0 ? (
+            <p className={styles.stateMessage}>{t('store.emptyCatalog')}</p>
+          ) : (
+            <div className={styles.grid}>
+              {products.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  isSelected={selectedProduct?.id === product.id}
+                  isAdding={validatingProductId === product.id}
+                  onSelect={handleSelectProduct}
+                  onAddToCart={handleAddToCart}
+                />
+              ))}
+            </div>
+          )}
+        </section>
 
         <section className={styles.trending}>
           <span className={styles.trendingTag}>{t('store.trendingTag')}</span>
@@ -143,6 +123,10 @@ export default function Home() {
             {t('store.exploreCta')}
           </button>
         </section>
+
+        <StoreSeoSection />
+
+        <Footer />
       </main>
 
       <ProductDetailPanel
@@ -151,5 +135,13 @@ export default function Home() {
         onAddToCart={handleAddToCart}
       />
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={null}>
+      <HomeContent />
+    </Suspense>
   );
 }

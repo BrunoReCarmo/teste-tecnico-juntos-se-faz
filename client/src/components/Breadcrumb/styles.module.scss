@@ -1,0 +1,40 @@
+@use '../../styles/variables' as *;
+
+.nav {
+  width: 100%;
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $espaco-2;
+  font-size: $fonte-tamanho-xs;
+  color: $cor-texto-suave;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: $espaco-2;
+}
+
+.link {
+  color: $cor-texto-suave;
+  transition: color $transicao;
+
+  &:hover {
+    color: $cor-primaria;
+  }
+}
+
+.separator {
+  opacity: 0.6;
+  user-select: none;
+}
+
+.current {
+  color: $cor-texto;
+  font-weight: 600;
+}

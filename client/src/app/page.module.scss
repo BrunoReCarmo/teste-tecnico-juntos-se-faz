@@ -2,7 +2,8 @@
 
 .shell {
   flex: 1;
-  min-height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   display: flex;
   background: $cor-fundo;
 }
@@ -10,6 +11,8 @@
 .main {
   flex: 1;
   min-width: 0;
+  height: 100dvh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -92,6 +95,32 @@
   }
 }
 
+.productsSection {
+  padding-top: $espaco-6;
+  border-top: 1px solid $cor-borda;
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-4;
+}
+
+.productsHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $espaco-3;
+}
+
+.productsTitle {
+  font-size: $fonte-tamanho-md;
+  font-weight: 800;
+  color: $cor-texto;
+}
+
+.productsCount {
+  font-size: $fonte-tamanho-xs;
+  color: $cor-texto-suave;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -149,7 +178,15 @@
 
 @media (max-width: 1120px) {
   .shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
     flex-direction: column;
+  }
+
+  .main {
+    height: auto;
+    overflow-y: visible;
   }
 }
 
