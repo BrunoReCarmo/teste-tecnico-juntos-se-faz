@@ -81,6 +81,39 @@ function ProductDetailContent() {
     return items;
   }, [data, t]);
 
+  const productJsonLd = useMemo(() => {
+    if (data === undefined) {
+      return null;
+    }
+    return JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: data.product.name,
+      image: [data.product.imageUrl],
+      description: data.product.description,
+      sku: data.product.slug,
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'BRL',
+        price: (data.product.priceCents / 100).toFixed(2),
+        availability:
+          data.product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      },
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: data.product.rating.toFixed(1),
+        reviewCount: Math.max(1, data.reviews.length),
+      },
+      review: data.reviews.map((review) => ({
+        '@type': 'Review',
+        author: { '@type': 'Person', name: review.authorName },
+        reviewRating: { '@type': 'Rating', ratingValue: review.rating },
+        reviewBody: review.comment,
+        datePublished: review.createdAt,
+      })),
+    });
+  }, [data]);
+
   return (
     <div className={styles.shell}>
       <StoreSidebar />
@@ -234,6 +267,9 @@ function ProductDetailContent() {
             )}
 
             <Footer />
+            {productJsonLd !== null && (
+              <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLd }} />
+            )}
           </div>
         </main>
 

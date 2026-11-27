@@ -1,10 +1,29 @@
 'use client';
 
 import Link from 'next/link';
+import { useMemo } from 'react';
 import type { BreadcrumbProps } from './props';
 import styles from './styles.module.scss';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+
+/** Renders accessible breadcrumb navigation along with Google `BreadcrumbList` JSON-LD structured data. */
 export default function Breadcrumb({ items }: BreadcrumbProps) {
+  const jsonLd = useMemo(
+    () =>
+      JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: items.map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: item.label,
+          ...(item.href !== undefined ? { item: `${SITE_URL}${item.href}` } : {}),
+        })),
+      }),
+    [items],
+  );
+
   if (items.length === 0) {
     return null;
   }
@@ -34,6 +53,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
           );
         })}
       </ol>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
     </nav>
   );
 }
