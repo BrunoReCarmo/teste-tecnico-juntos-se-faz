@@ -16,6 +16,8 @@ export enum ServerErrorCode {
   USER_INACTIVE = 'USER_INACTIVE',
   UNAUTHORIZED = 'UNAUTHORIZED',
   INVALID_TOKEN = 'INVALID_TOKEN',
+  PRODUCT_NOT_FOUND = 'PRODUCT_NOT_FOUND',
+  OUT_OF_STOCK = 'OUT_OF_STOCK',
   INTERNAL_ERROR = 'INTERNAL_ERROR',
 }
 
@@ -33,4 +35,5 @@ export enum LoginField {
 export enum StorageKey {
   ACCESS_TOKEN = 'juntos_se_faz:access_token',
   USER = 'juntos_se_faz:user',
+  THEME = 'juntos_se_faz:theme',
 }

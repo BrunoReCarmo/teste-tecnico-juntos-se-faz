@@ -13,7 +13,7 @@ import { LoginQueryKeys, type AuthenticatedUser, type LoginResponse } from '@/ap
 import { postLogout } from '@/api/useLogout/mutation/server';
 import LoginModal from '@/components/LoginModal';
 import { I18nNamespace } from '@/enum';
-import type { AuthContextValue } from '@/hooks/useAuth/types';
+import type { AuthContextValue } from '@/hooks/useAuth/props';
 import { useNotificationService } from '@/hooks/useNotificationService';
 import i18n from '@/i18n';
 import type { AuthProviderProps } from './props';

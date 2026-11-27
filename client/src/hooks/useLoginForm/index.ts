@@ -1,16 +1,16 @@
 import { useCallback, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLogin } from '@/api/useLogin/mutation';
-import type { LoginFieldErrors } from '@/api/useLogin/mutation/types';
-import type { LoginRequest } from '@/api/useLogin/types';
+import type { LoginFieldErrors } from '@/api/useLogin/mutation/props';
+import type { LoginRequest } from '@/api/useLogin/props';
 import { LoginField } from '@/enum';
 import { hasErrors, validateLogin } from '@/utils/validateLogin';
-import type { UseLoginFormOptions, UseLoginFormResult } from './types';
+import type { UseLoginFormOptions, UseLoginFormResult } from './props';
 
-export type { UseLoginFormOptions, UseLoginFormResult } from './types';
+export type { UseLoginFormOptions, UseLoginFormResult } from './props';
 
 const INITIAL_VALUES: LoginRequest = { email: '', password: '' };
 
-/** Estado e handlers do formulário de login, desacoplados da UI. */
+/** Estado e handlers do formulário de login, desacoplados da camada de UI. */
 export function useLoginForm({ apiBaseUrl, onSuccess }: UseLoginFormOptions = {}): UseLoginFormResult {
   const [values, setValues] = useState<LoginRequest>(INITIAL_VALUES);
   const [submitted, setSubmitted] = useState(false);

@@ -7,7 +7,7 @@ import type {
   NotificationItem,
   NotificationPayload,
   NotificationService,
-} from '@/hooks/useNotificationService/types';
+} from '@/hooks/useNotificationService/props';
 import type { NotificationProviderProps } from './props';
 
 export const DEFAULT_NOTIFICATION_DURATION_MS = 5000;

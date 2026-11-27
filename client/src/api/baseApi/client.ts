@@ -1,17 +1,10 @@
-import axios, {
-  type AxiosInstance,
-  type CreateAxiosDefaults,
-  type InternalAxiosRequestConfig,
-} from 'axios';
+import axios, { type AxiosInstance, type CreateAxiosDefaults } from 'axios';
 import { AuthEndpoint, ContentType, HttpStatus, TokenType } from '@/enum';
 import { isRecord } from './error';
+import type { RetryableRequestConfig } from './props';
 import { clearAccessToken, getAccessToken, setAccessToken } from './tokenStorage';
 
 export const DEFAULT_API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
-
-interface RetryableRequestConfig extends InternalAxiosRequestConfig {
-  _retry?: boolean;
-}
 
 const AUTH_ENDPOINTS_WITHOUT_REFRESH: readonly string[] = [
   AuthEndpoint.LOGIN,

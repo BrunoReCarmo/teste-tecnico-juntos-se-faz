@@ -1,5 +1,8 @@
+import { ApiErrorCode } from '@/shared/enum';
+import { MessageKey, t } from '@/shared/i18n';
+
 export abstract class DomainError extends Error {
-  abstract readonly code: string;
+  abstract readonly code: ApiErrorCode;
 
   protected constructor(message: string) {
     super(message);
@@ -8,18 +11,18 @@ export abstract class DomainError extends Error {
 }
 
 export class InvalidEmailError extends DomainError {
-  readonly code = 'INVALID_EMAIL';
+  readonly code = ApiErrorCode.INVALID_EMAIL;
 
   constructor() {
-    super('E-mail inválido.');
+    super(t(MessageKey.AUTH_EMAIL_INVALID));
   }
 }
 
 export class InvalidUserError extends DomainError {
-  readonly code = 'INVALID_USER';
+  readonly code = ApiErrorCode.INVALID_USER;
 
   constructor(reason: string) {
-    super(`Usuário inválido: ${reason}`);
+    super(t(MessageKey.AUTH_INVALID_USER, { reason }));
   }
 }
 
@@ -28,25 +31,25 @@ export class InvalidUserError extends DomainError {
  * evitando enumeração de usuários.
  */
 export class InvalidCredentialsError extends DomainError {
-  readonly code = 'INVALID_CREDENTIALS';
+  readonly code = ApiErrorCode.INVALID_CREDENTIALS;
 
   constructor() {
-    super('E-mail ou senha inválidos.');
+    super(t(MessageKey.AUTH_INVALID_CREDENTIALS));
   }
 }
 
 export class UserInactiveError extends DomainError {
-  readonly code = 'USER_INACTIVE';
+  readonly code = ApiErrorCode.USER_INACTIVE;
 
   constructor() {
-    super('Usuário inativo. Entre em contato com o suporte.');
+    super(t(MessageKey.AUTH_USER_INACTIVE));
   }
 }
 
 export class InvalidTokenError extends DomainError {
-  readonly code = 'INVALID_TOKEN';
+  readonly code = ApiErrorCode.INVALID_TOKEN;
 
-  constructor(message = 'Token inválido ou expirado.') {
+  constructor(message = t(MessageKey.AUTH_TOKEN_INVALID)) {
     super(message);
   }
 }

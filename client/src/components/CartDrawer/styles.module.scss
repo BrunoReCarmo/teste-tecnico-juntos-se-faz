@@ -1,0 +1,127 @@
+@use '../../styles/variables' as *;
+
+.drawer {
+  width: 100%;
+  padding: $espaco-6;
+  background: $cor-superficie;
+  border: 1px solid $cor-borda;
+  border-radius: $raio-lg;
+  box-shadow: $sombra-card;
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-4;
+}
+
+.title {
+  font-size: $fonte-tamanho-lg;
+  color: $cor-texto;
+}
+
+.empty {
+  font-size: $fonte-tamanho-sm;
+  color: $cor-texto-suave;
+  padding: $espaco-4 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $espaco-3;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: $espaco-3;
+  padding: $espaco-3;
+  border-radius: $raio-md;
+  background: $cor-fundo;
+  border: 1px solid $cor-borda;
+}
+
+.thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: $raio-sm;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: $fonte-tamanho-sm;
+  font-weight: 700;
+  color: $cor-texto;
+}
+
+.price {
+  font-size: $fonte-tamanho-xs;
+  color: $cor-texto-suave;
+  margin-top: 2px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: $espaco-2;
+}
+
+.qtyButton {
+  width: 28px;
+  height: 28px;
+  border-radius: $raio-sm;
+  border: 1px solid $cor-borda;
+  background: $cor-superficie;
+  color: $cor-texto;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.qty {
+  min-width: 20px;
+  text-align: center;
+  font-size: $fonte-tamanho-sm;
+  font-weight: 700;
+}
+
+.remove {
+  border: none;
+  background: transparent;
+  color: $cor-erro;
+  font-size: $fonte-tamanho-xs;
+  cursor: pointer;
+}
+
+.footer {
+  padding-top: $espaco-3;
+  border-top: 1px solid $cor-borda;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.totalLabel {
+  font-size: $fonte-tamanho-sm;
+  color: $cor-texto-suave;
+}
+
+.totalValue {
+  font-size: $fonte-tamanho-lg;
+  font-weight: 800;
+  color: $cor-primaria;
+}
+
+[data-theme='light'] .totalValue {
+  color: $cor-texto;
+}

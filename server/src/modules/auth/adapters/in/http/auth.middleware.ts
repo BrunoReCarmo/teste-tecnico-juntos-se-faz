@@ -1,7 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
 import { InvalidTokenError } from '@/modules/auth/domain/errors/auth.errors';
 import type { TokenService } from '@/modules/auth/domain/ports/token-service.port';
-import { apiError, type ApiErrorBody } from './login.contract';
+import { ApiErrorCode, HttpStatus } from '@/shared/enum';
+import { apiError, type ApiErrorBody } from '@/shared/http/api-error';
+import { MessageKey, t } from '@/shared/i18n';
 
 function extractBearerToken(headerValue: string | undefined): string | null {
   if (headerValue === undefined) {
@@ -19,7 +21,7 @@ export function requireAuth(tokenService: TokenService) {
   return async (req: Request, res: Response<ApiErrorBody>, next: NextFunction): Promise<void> => {
     const token = extractBearerToken(req.headers.authorization);
     if (token === null) {
-      res.status(401).json(apiError('UNAUTHORIZED', 'Autenticação obrigatória.'));
+      res.status(HttpStatus.UNAUTHORIZED).json(apiError(ApiErrorCode.UNAUTHORIZED, t(MessageKey.AUTH_REQUIRED)));
       return;
     }
 
@@ -28,7 +30,7 @@ export function requireAuth(tokenService: TokenService) {
       next();
     } catch (error: unknown) {
       if (error instanceof InvalidTokenError) {
-        res.status(401).json(apiError('INVALID_TOKEN', error.message));
+        res.status(HttpStatus.UNAUTHORIZED).json(apiError(ApiErrorCode.INVALID_TOKEN, error.message));
         return;
       }
       next(error);
@@ -50,7 +52,9 @@ export function optionalAuth(tokenService: TokenService) {
 
     const token = extractBearerToken(authHeader);
     if (token === null) {
-      res.status(401).json(apiError('INVALID_TOKEN', 'Formato de token inválido.'));
+      res
+        .status(HttpStatus.UNAUTHORIZED)
+        .json(apiError(ApiErrorCode.INVALID_TOKEN, t(MessageKey.AUTH_TOKEN_FORMAT_INVALID)));
       return;
     }
 
@@ -59,7 +63,7 @@ export function optionalAuth(tokenService: TokenService) {
       next();
     } catch (error: unknown) {
       if (error instanceof InvalidTokenError) {
-        res.status(401).json(apiError('INVALID_TOKEN', error.message));
+        res.status(HttpStatus.UNAUTHORIZED).json(apiError(ApiErrorCode.INVALID_TOKEN, error.message));
         return;
       }
       next(error);

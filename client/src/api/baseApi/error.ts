@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { ClientErrorCode, I18nNamespace, ServerErrorCode } from '@/enum';
 import i18n from '@/i18n';
-import { ApiError, type ApiErrorBody, type ApiFieldError } from './types';
+import { ApiError, type ApiErrorBody, type ApiFieldError } from './props';
 
 const SERVER_ERROR_CODES: readonly string[] = Object.values(ServerErrorCode);
 

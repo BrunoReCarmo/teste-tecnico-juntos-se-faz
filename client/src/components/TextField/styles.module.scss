@@ -39,7 +39,7 @@
 
   &:focus {
     border-color: $cor-erro;
-    box-shadow: 0 0 0 3px rgba($cor-erro, 0.2);
+    box-shadow: 0 0 0 3px $cor-foco;
   }
 }
 

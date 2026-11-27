@@ -3,7 +3,7 @@ import { httpClient, type ApiError } from '@/api/baseApi';
 import { LoginQueryKeys } from '../queryKeys';
 import { describe, expect, it, vi } from 'vitest';
 import type { AxiosAdapter, AxiosResponse } from 'axios';
-import type { LoginResponse } from '../types';
+import type { LoginResponse } from '../props';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { ClientErrorCode, HttpStatus, ServerErrorCode } from '@/enum';
 import {

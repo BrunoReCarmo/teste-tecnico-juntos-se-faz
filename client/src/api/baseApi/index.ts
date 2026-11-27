@@ -7,7 +7,7 @@ import {
   isRecord,
   normalizeApiError,
 } from './error';
-import type { BaseApiCallOptions, BaseApiRequestOptions } from './types';
+import type { BaseApiCallOptions, BaseApiRequestOptions } from './props';
 
 export { createHttpClient, DEFAULT_API_URL, httpClient };
 export {
@@ -19,14 +19,14 @@ export {
   subscribeSessionCleared,
 } from './tokenStorage';
 export { createUnexpectedResponseError, isApiErrorBody, isFieldError, isRecord, normalizeApiError };
-export { ApiError } from './types';
+export { ApiError } from './props';
 export type {
   ApiErrorBody,
   ApiErrorCode,
   ApiFieldError,
   BaseApiCallOptions,
   BaseApiRequestOptions,
-} from './types';
+} from './props';
 
 function buildRequestConfig(
   method: Method,

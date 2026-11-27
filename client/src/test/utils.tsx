@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import { createHttpClient, httpClient, type ApiErrorBody } from '@/api/baseApi';
-import type { LoginRequest, LoginResponse } from '@/api/useLogin/types';
+import type { LoginRequest, LoginResponse } from '@/api/useLogin/props';
 import { ContentType, HttpStatus, ServerErrorCode, TokenType } from '@/enum';
 import I18nProvider from '@/providers/I18nProvider';
 import NotificationProvider from '@/providers/NotificationProvider';

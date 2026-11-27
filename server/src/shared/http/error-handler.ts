@@ -1,8 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
-import { apiError, type ApiErrorBody } from '@/modules/auth/adapters/in/http/login.contract';
+import { ApiErrorCode, HttpStatus } from '@/shared/enum';
+import { apiError, type ApiErrorBody } from '@/shared/http/api-error';
+import { MessageKey, t } from '@/shared/i18n';
 
 function isMalformedJsonError(error: unknown): boolean {
-  return error instanceof SyntaxError && 'status' in error && error.status === 400;
+  return error instanceof SyntaxError && 'status' in error && error.status === HttpStatus.BAD_REQUEST;
 }
 
 export function errorHandler(
@@ -17,10 +19,14 @@ export function errorHandler(
   }
 
   if (isMalformedJsonError(error)) {
-    res.status(400).json(apiError('VALIDATION_ERROR', 'Corpo da requisição não é um JSON válido.'));
+    res
+      .status(HttpStatus.BAD_REQUEST)
+      .json(apiError(ApiErrorCode.VALIDATION_ERROR, t(MessageKey.COMMON_INVALID_JSON)));
     return;
   }
 
   console.error('[server] erro inesperado', error);
-  res.status(500).json(apiError('INTERNAL_ERROR', 'Erro interno do servidor.'));
+  res
+    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+    .json(apiError(ApiErrorCode.INTERNAL_ERROR, t(MessageKey.COMMON_INTERNAL_ERROR)));
 }

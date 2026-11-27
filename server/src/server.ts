@@ -12,10 +12,14 @@ import { JwtTokenService } from '@/modules/auth/adapters/out/token/jwt-token-ser
 import type { PasswordHasher } from '@/modules/auth/domain/ports/password-hasher.port';
 import type { RefreshTokenRepository } from '@/modules/auth/domain/ports/refresh-token-repository.port';
 import type { UserRepository } from '@/modules/auth/domain/ports/user-repository.port';
+import { InMemoryProductRepository } from '@/modules/products/adapters/out/persistence/in-memory-product.repository';
+import { PostgresProductRepository } from '@/modules/products/adapters/out/persistence/postgres-product.repository';
+import type { ProductRepository } from '@/modules/products/domain/ports/product-repository.port';
 
 interface PersistenceAdapters {
   readonly userRepository: UserRepository;
   readonly refreshTokenRepository: RefreshTokenRepository;
+  readonly productRepository: ProductRepository;
 }
 
 async function buildPersistence(env: Env, hasher: PasswordHasher): Promise<PersistenceAdapters> {
@@ -24,17 +28,19 @@ async function buildPersistence(env: Env, hasher: PasswordHasher): Promise<Persi
     return {
       userRepository: new PostgresUserRepository(sql),
       refreshTokenRepository: new PostgresRefreshTokenRepository(sql),
+      productRepository: new PostgresProductRepository(sql),
     };
   }
 
   const users = await loadMockUsers(hasher);
   console.warn(
-    `[server] DATABASE_URL não definida: usando repositório em memória com ${users.length} usuário(s) de mocks/users.json.`,
+    `[server] DATABASE_URL não definida: usando repositórios em memória (${users.length} usuário(s) de mocks/users.json + catálogo seed de produtos).`,
   );
 
   return {
     userRepository: new InMemoryUserRepository(users),
     refreshTokenRepository: new InMemoryRefreshTokenRepository(),
+    productRepository: new InMemoryProductRepository(),
   };
 }
 
@@ -45,6 +51,7 @@ async function bootstrap(): Promise<void> {
 
   const app = createApp({
     corsOrigin: env.corsOrigin,
+    productRepository: persistence.productRepository,
     auth: {
       userRepository: persistence.userRepository,
       refreshTokenRepository: persistence.refreshTokenRepository,

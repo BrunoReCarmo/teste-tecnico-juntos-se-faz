@@ -12,14 +12,10 @@ import {
 } from '@/modules/auth/domain/errors/auth.errors';
 import type { AuthenticatedUser } from '@/modules/auth/domain/models/auth.model';
 import type { UserRepository } from '@/modules/auth/domain/ports/user-repository.port';
-import {
-  apiError,
-  loginRequestSchema,
-  REFRESH_TOKEN_COOKIE,
-  type ApiErrorBody,
-  type ApiFieldError,
-  type LoginResponseBody,
-} from './login.contract';
+import { ApiErrorCode, HttpStatus } from '@/shared/enum';
+import { apiError, type ApiErrorBody, type ApiFieldError } from '@/shared/http/api-error';
+import { MessageKey, t } from '@/shared/i18n';
+import { loginRequestSchema, REFRESH_TOKEN_COOKIE, type LoginResponseBody } from './login.contract';
 
 type LoginRequest = Request<ParamsDictionary, LoginResponseBody | ApiErrorBody, unknown>;
 type LoginResponse = Response<LoginResponseBody | ApiErrorBody>;
@@ -63,27 +59,37 @@ export class LoginController {
     const parsed = loginRequestSchema.safeParse(req.body ?? {});
 
     if (!parsed.success) {
-      res.status(400).json(apiError('VALIDATION_ERROR', 'Dados de login inválidos.', toFieldErrors(parsed.error)));
+      res
+        .status(HttpStatus.BAD_REQUEST)
+        .json(
+          apiError(ApiErrorCode.VALIDATION_ERROR, t(MessageKey.AUTH_LOGIN_INVALID_BODY), {
+            details: toFieldErrors(parsed.error),
+          }),
+        );
       return;
     }
 
     try {
       const { refreshToken, ...session } = await this.loginUseCase.execute(parsed.data);
       res.cookie(REFRESH_TOKEN_COOKIE, refreshToken.value, this.buildCookieOptions(refreshToken.expiresInSeconds));
-      res.status(200).json(session);
+      res.status(HttpStatus.OK).json(session);
     } catch (error: unknown) {
       if (error instanceof InvalidEmailError) {
         res
-          .status(400)
-          .json(apiError('VALIDATION_ERROR', 'Dados de login inválidos.', [{ field: 'email', message: error.message }]));
+          .status(HttpStatus.BAD_REQUEST)
+          .json(
+            apiError(ApiErrorCode.VALIDATION_ERROR, t(MessageKey.AUTH_LOGIN_INVALID_BODY), {
+              details: [{ field: 'email', message: error.message }],
+            }),
+          );
         return;
       }
       if (error instanceof InvalidCredentialsError) {
-        res.status(401).json(apiError('INVALID_CREDENTIALS', error.message));
+        res.status(HttpStatus.UNAUTHORIZED).json(apiError(ApiErrorCode.INVALID_CREDENTIALS, error.message));
         return;
       }
       if (error instanceof UserInactiveError) {
-        res.status(403).json(apiError('USER_INACTIVE', error.message));
+        res.status(HttpStatus.FORBIDDEN).json(apiError(ApiErrorCode.USER_INACTIVE, error.message));
         return;
       }
       throw error;
@@ -93,23 +99,25 @@ export class LoginController {
   readonly refresh = async (req: Request, res: LoginResponse): Promise<void> => {
     const rawRefreshToken = readRefreshCookie(req);
     if (rawRefreshToken === undefined) {
-      res.status(401).json(apiError('INVALID_TOKEN', 'Refresh token ausente.'));
+      res
+        .status(HttpStatus.UNAUTHORIZED)
+        .json(apiError(ApiErrorCode.INVALID_TOKEN, t(MessageKey.AUTH_REFRESH_TOKEN_MISSING)));
       return;
     }
 
     try {
       const { refreshToken, ...session } = await this.refreshTokenUseCase.execute(rawRefreshToken);
       res.cookie(REFRESH_TOKEN_COOKIE, refreshToken.value, this.buildCookieOptions(refreshToken.expiresInSeconds));
-      res.status(200).json(session);
+      res.status(HttpStatus.OK).json(session);
     } catch (error: unknown) {
       if (error instanceof InvalidTokenError) {
         res.clearCookie(REFRESH_TOKEN_COOKIE, { path: '/auth' });
-        res.status(401).json(apiError('INVALID_TOKEN', error.message));
+        res.status(HttpStatus.UNAUTHORIZED).json(apiError(ApiErrorCode.INVALID_TOKEN, error.message));
         return;
       }
       if (error instanceof UserInactiveError) {
         res.clearCookie(REFRESH_TOKEN_COOKIE, { path: '/auth' });
-        res.status(403).json(apiError('USER_INACTIVE', error.message));
+        res.status(HttpStatus.FORBIDDEN).json(apiError(ApiErrorCode.USER_INACTIVE, error.message));
         return;
       }
       throw error;
@@ -119,21 +127,21 @@ export class LoginController {
   readonly logout = async (req: Request, res: Response): Promise<void> => {
     await this.logoutUseCase.execute(readRefreshCookie(req));
     res.clearCookie(REFRESH_TOKEN_COOKIE, { path: '/auth' });
-    res.status(204).send();
+    res.status(HttpStatus.NO_CONTENT).send();
   };
 
   readonly me = async (req: Request, res: Response<{ user: AuthenticatedUser } | ApiErrorBody>): Promise<void> => {
     if (req.auth === undefined) {
-      res.status(401).json(apiError('UNAUTHORIZED', 'Autenticação obrigatória.'));
+      res.status(HttpStatus.UNAUTHORIZED).json(apiError(ApiErrorCode.UNAUTHORIZED, t(MessageKey.AUTH_REQUIRED)));
       return;
     }
 
     const user = await this.users.findById(req.auth.sub);
     if (user === null || !user.canAuthenticate()) {
-      res.status(401).json(apiError('UNAUTHORIZED', 'Sessão inválida.'));
+      res.status(HttpStatus.UNAUTHORIZED).json(apiError(ApiErrorCode.UNAUTHORIZED, t(MessageKey.AUTH_INVALID_SESSION)));
       return;
     }
 
-    res.status(200).json({ user: user.toAuthenticatedUser() });
+    res.status(HttpStatus.OK).json({ user: user.toAuthenticatedUser() });
   };
 }

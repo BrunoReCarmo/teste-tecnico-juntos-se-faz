@@ -1,4 +1,4 @@
-import type { AuthenticatedUser } from '@/api/useLogin/types';
+import type { AuthenticatedUser } from '@/api/useLogin/props';
 import { StorageKey } from '@/enum';
 
 type SessionListener = () => void;

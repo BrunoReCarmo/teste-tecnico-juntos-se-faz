@@ -1,0 +1,115 @@
+@use '../../styles/variables' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: $espaco-4;
+  border-radius: $raio-lg;
+  background: $cor-superficie;
+  border: 1px solid $cor-borda;
+  cursor: pointer;
+  text-align: left;
+  transition: transform $transicao, border-color $transicao, background $transicao, box-shadow $transicao;
+
+  &:hover {
+    transform: translateY(-3px);
+    background: $cor-superficie-hover;
+    box-shadow: $sombra-card;
+  }
+}
+
+.selected {
+  border-color: $cor-primaria;
+  box-shadow: 0 0 0 1px $cor-primaria;
+}
+
+.imageBox {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: $raio-md;
+  overflow: hidden;
+  background: $cor-fundo;
+  margin-bottom: $espaco-4;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 240ms ease;
+
+  .card:hover & {
+    transform: scale(1.04);
+  }
+}
+
+.soldOutTag {
+  position: absolute;
+  top: $espaco-2;
+  right: $espaco-2;
+  padding: 2px 8px;
+  border-radius: $raio-pill;
+  background: $cor-erro-fundo;
+  color: $cor-erro;
+  font-size: $fonte-tamanho-xs;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.name {
+  font-size: $fonte-tamanho-sm;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: $cor-texto;
+}
+
+.rating {
+  margin-top: $espaco-1;
+  font-size: $fonte-tamanho-xs;
+  color: $cor-texto-suave;
+}
+
+.bottom {
+  margin-top: $espaco-4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $espaco-2;
+}
+
+.price {
+  font-size: $fonte-tamanho-md;
+  font-weight: 700;
+  color: $cor-primaria;
+}
+
+[data-theme='light'] .price {
+  color: $cor-texto;
+}
+
+.quickAdd {
+  width: 34px;
+  height: 34px;
+  border-radius: $raio-pill;
+  border: 1px solid $cor-borda;
+  background: $cor-fundo;
+  color: $cor-texto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background $transicao, color $transicao, border-color $transicao;
+
+  &:hover:not(:disabled) {
+    background: $cor-primaria;
+    color: $cor-primaria-contraste;
+    border-color: $cor-primaria;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}

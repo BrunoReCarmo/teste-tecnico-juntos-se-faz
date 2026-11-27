@@ -1,39 +1,50 @@
-// Tokens visuais do app. Em src/components/<Nome>/styles.module.scss: `@use '../../styles/variables' as *;`
+// Tokens visuais do app — todos mapeados para CSS custom properties para suportar Dark e Light mode.
+// Em src/components/<Nome>/styles.module.scss: `@use '../../styles/variables' as *;`
 
-// Cores
-$cor-primaria: #6d28d9;
-$cor-primaria-hover: #5b21b6;
-$cor-primaria-contraste: #ffffff;
-$cor-fundo: #f5f3ff;
-$cor-superficie: #ffffff;
-$cor-texto: #1f1b2e;
-$cor-texto-suave: #6b6880;
-$cor-borda: #d9d5e8;
-$cor-foco: rgba(109, 40, 217, 0.25);
-$cor-erro: #dc2626;
-$cor-erro-fundo: #fef2f2;
-$cor-sucesso: #15803d;
-$cor-sucesso-fundo: #f0fdf4;
-$cor-aviso: #b45309;
-$cor-aviso-fundo: #fffbeb;
+// Cores base (dinâmicas via tema em globals.scss)
+$cor-primaria: var(--cor-primaria);
+$cor-primaria-hover: var(--cor-primaria-hover);
+$cor-primaria-contraste: var(--cor-primaria-contraste);
+$cor-fundo: var(--cor-fundo);
+$cor-rail: var(--cor-rail);
+$cor-superficie: var(--cor-superficie);
+$cor-superficie-hover: var(--cor-superficie-hover);
+$cor-painel-detalhe: var(--cor-painel-detalhe);
+$cor-painel-detalhe-card: var(--cor-painel-detalhe-card);
+$cor-painel-detalhe-texto: var(--cor-painel-detalhe-texto);
+$cor-painel-detalhe-suave: var(--cor-painel-detalhe-suave);
+$cor-texto: var(--cor-texto);
+$cor-texto-suave: var(--cor-texto-suave);
+$cor-borda: var(--cor-borda);
+$cor-foco: var(--cor-foco);
+$cor-erro: var(--cor-erro);
+$cor-erro-fundo: var(--cor-erro-fundo);
+$cor-sucesso: var(--cor-sucesso);
+$cor-sucesso-fundo: var(--cor-sucesso-fundo);
+$cor-aviso: var(--cor-aviso);
+$cor-aviso-fundo: var(--cor-aviso-fundo);
 
 // Tipografia
 $fonte-base: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+$fonte-tamanho-xs: 0.75rem;
 $fonte-tamanho-sm: 0.875rem;
 $fonte-tamanho-md: 1rem;
 $fonte-tamanho-lg: 1.5rem;
+$fonte-tamanho-xl: 2.5rem;
 
 // Espaçamentos
 $espaco-1: 0.25rem;
 $espaco-2: 0.5rem;
 $espaco-3: 0.75rem;
 $espaco-4: 1rem;
+$espaco-5: 1.25rem;
 $espaco-6: 1.5rem;
 $espaco-8: 2rem;
 
 // Bordas, sombras e transições
-$raio-sm: 6px;
-$raio-md: 10px;
-$raio-lg: 16px;
-$sombra-card: 0 10px 30px rgba(31, 27, 46, 0.08);
-$transicao: 150ms ease-in-out;
+$raio-sm: 8px;
+$raio-md: 12px;
+$raio-lg: 20px;
+$raio-pill: 9999px;
+$sombra-card: var(--sombra-card);
+$transicao: 160ms ease-in-out;

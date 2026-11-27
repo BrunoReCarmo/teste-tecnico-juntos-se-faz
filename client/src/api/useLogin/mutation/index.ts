@@ -4,12 +4,12 @@ import { setAccessToken, type ApiError, type ApiFieldError } from '@/api/baseApi
 import { I18nNamespace, LoginField } from '@/enum';
 import { useNotificationService } from '@/hooks/useNotificationService';
 import i18n from '@/i18n';
-import type { LoginRequest, LoginResponse } from '../types';
+import type { LoginRequest, LoginResponse } from '../props';
 import { LoginQueryKeys } from '../queryKeys';
 import { postLogin } from './server';
-import type { LoginFieldErrors, UseLoginOptions, UseLoginResult } from './types';
+import type { LoginFieldErrors, UseLoginOptions, UseLoginResult } from './props';
 
-export type { LoginFieldErrors, UseLoginOptions, UseLoginResult } from './types';
+export type { LoginFieldErrors, UseLoginOptions, UseLoginResult } from './props';
 
 export function normalizeLoginRequest(payload: LoginRequest): LoginRequest {
   return { email: payload.email.trim().toLowerCase(), password: payload.password };

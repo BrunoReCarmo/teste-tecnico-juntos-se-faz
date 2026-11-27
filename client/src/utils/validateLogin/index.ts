@@ -1,5 +1,5 @@
-import type { LoginFieldErrors } from '@/api/useLogin/mutation/types';
-import type { LoginRequest } from '@/api/useLogin/types';
+import type { LoginFieldErrors } from '@/api/useLogin/mutation/props';
+import type { LoginRequest } from '@/api/useLogin/props';
 import { I18nNamespace } from '@/enum';
 import i18n from '@/i18n';
 

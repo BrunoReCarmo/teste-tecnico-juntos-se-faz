@@ -1,6 +1,6 @@
 import { baseApi, isRecord, type BaseApiRequestOptions } from '@/api/baseApi';
 import { AuthEndpoint, TokenType } from '@/enum';
-import type { LoginRequest, LoginResponse } from '../types';
+import type { LoginRequest, LoginResponse } from '../props';
 
 export type LoginServerOptions = BaseApiRequestOptions;
 

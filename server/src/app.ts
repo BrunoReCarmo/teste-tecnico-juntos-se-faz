@@ -3,10 +3,13 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import { optionalAuth } from '@/modules/auth/adapters/in/http/auth.middleware';
 import { createAuthModule, type AuthModuleDependencies } from '@/modules/auth/auth.module';
+import type { ProductRepository } from '@/modules/products/domain/ports/product-repository.port';
+import { createProductsModule } from '@/modules/products/products.module';
 import { errorHandler } from '@/shared/http/error-handler';
 
 export interface AppOptions {
   readonly auth: AuthModuleDependencies;
+  readonly productRepository?: ProductRepository;
   readonly corsOrigin?: string;
 }
 
@@ -37,6 +40,12 @@ export function createApp(options: AppOptions): Express {
   });
 
   app.use(createAuthModule(options.auth).router);
+  app.use(
+    createProductsModule({
+      productRepository: options.productRepository,
+      tokenService: options.auth.tokenService,
+    }).router,
+  );
 
   app.use(errorHandler);
 
