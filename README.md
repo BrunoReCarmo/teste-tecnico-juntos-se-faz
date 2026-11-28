@@ -4,6 +4,12 @@ Aplicação Full Stack de e-commerce de eletrônicos desenvolvida para o **Desaf
 
 > **Aplicação hospedada:** Execução local via Docker Compose ou Yarn (link de deploy será adicionado aqui caso a aplicação seja publicada em nuvem).
 
+## Prévia da Aplicação
+
+![Prévia da loja Juntos se Faz — Desktop](./Captura%20de%20tela%202026-11-27%20210755.png)
+
+![Prévia da loja Juntos se Faz — Experiência Mobile e Fluxo de Compra](./Captura%20de%20tela%202026-11-27%20212546.png)
+
 ---
 
 ## Sumário
@@ -35,6 +41,7 @@ Oferecer uma experiência completa de compra online de eletrônicos — desde a 
 - **TanStack React Query** (cache, paginação e polling automático do status de pagamento)
 - **Axios** (`baseApi` com interceptor de autenticação e renovação automática via refresh token)
 - **Sass (CSS Modules)** + variáveis CSS para **Dark / Light Mode**
+- **Framer Motion** (`AnimatePresence` e transições fluidas em carrinho, modais/bottom sheets, toasts, cards e abas)
 - **i18next / react-i18next** (textos centralizados em `pt-BR`)
 - **ViaCEP** (preenchimento automático de endereço a partir do CEP)
 - **Vitest** + **Testing Library** + **Happy DOM**
@@ -66,7 +73,7 @@ Oferecer uma experiência completa de compra online de eletrônicos — desde a 
   - Acompanhamento em tempo real do status da transação (`PENDING` → `APPROVED` / `FAILED`) preservando o carrinho em caso de falha.
 - **Central da Conta (`/account`)**: organizada em abas (**Perfil** → **Histórico de Compras** → **Segurança**), com avatar personalizável por cor, histórico paginado com badges diferenciados por status (`Aprovado`, `Pendente`, `Falhou` com motivo, `Reembolsado`) e troca de senha integrada à API.
 - **Skeletons, feedback de erro e rotas HTTP**: estados de carregamento com shimmer (`Skeleton`), componente `ErrorFeedback` com código HTTP e botão *Tentar novamente*, além de páginas dedicadas para **400** (`/400`), **404** (`not-found.tsx`) e **500** (`/500`, `error.tsx`, `global-error.tsx`).
-- **UX e SEO**: Dark/Light Mode persistido, notificações Toast com barra de progresso animada, blur no fundo de modais, renderização híbrida (**SSG + ISR + PPR + CSR**), Open Graph dinâmico (`opengraph-image.tsx`), `robots.txt`, `sitemap.xml` e dados estruturados **JSON-LD** (`BreadcrumbList`, `Product`, `FAQPage`).
+- **UX e SEO**: Dark/Light Mode com alto contraste, animações com **Framer Motion** (adição/remoção de itens no carrinho, troca de abas, cards, Toasts com barra de progresso e `<Modal />` unificado com Bottom Sheet no mobile, backdrop blur e trava de scroll), renderização híbrida (**SSG + ISR + PPR + CSR**), Open Graph dinâmico (`opengraph-image.tsx`), `robots.txt`, `sitemap.xml` e dados estruturados **JSON-LD** (`BreadcrumbList`, `Product`, `FAQPage`).
 
 ---
 

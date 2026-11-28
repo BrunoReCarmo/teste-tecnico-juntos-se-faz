@@ -2,12 +2,7 @@
 
 .card {
   width: 100%;
-  max-width: 400px;
-  padding: $espaco-8;
-  background: $cor-superficie;
-  border: 1px solid $cor-borda;
-  border-radius: $raio-lg;
-  box-shadow: $sombra-card;
+  padding: $espaco-6 $espaco-6 $espaco-4;
 }
 
 .title {

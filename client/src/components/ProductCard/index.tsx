@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import type { MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { I18nNamespace } from '@/enum';
@@ -11,6 +12,7 @@ export default function ProductCard({
   product,
   isSelected,
   isAdding,
+  isJustAdded = false,
   onSelect,
   onAddToCart,
 }: ProductCardProps) {
@@ -23,7 +25,12 @@ export default function ProductCard({
   };
 
   return (
-    <article
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      whileTap={{ scale: 0.99 }}
       className={[styles.card, isSelected ? styles.selected : ''].filter(Boolean).join(' ')}
       onClick={() => onSelect(product)}
     >
@@ -69,18 +76,54 @@ export default function ProductCard({
         </div>
         <button
           type="button"
-          className={styles.quickAdd}
+          className={[styles.quickAdd, isJustAdded ? styles.quickAddAdded : ''].filter(Boolean).join(' ')}
           onClick={handleQuickAdd}
           disabled={isAdding}
           aria-label={`${t('store.addToCart')} ${product.name}`}
           title={t('store.addToCart')}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M6 7h12l-1 13H7L6 7z" />
-            <path d="M9 7V5a3 3 0 016 0v2" />
-          </svg>
+          <AnimatePresence mode="wait" initial={false}>
+            {isJustAdded ? (
+              <motion.svg
+                key="check"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ scale: 0.4, opacity: 0, rotate: -20 }}
+                animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                exit={{ scale: 0.5, opacity: 0 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                aria-hidden="true"
+              >
+                <path d="M20 6L9 17l-5-5" />
+              </motion.svg>
+            ) : (
+              <motion.svg
+                key="bag"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                initial={{ scale: 0.7, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.7, opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                aria-hidden="true"
+              >
+                <path d="M6 7h12l-1 13H7L6 7z" />
+                <path d="M9 7V5a3 3 0 016 0v2" />
+              </motion.svg>
+            )}
+          </AnimatePresence>
         </button>
       </div>
-    </article>
+    </motion.article>
   );
 }

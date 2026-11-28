@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useMemo, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError } from '@/api/baseApi';
 import { useValidateCartItem, type Product } from '@/api/useProducts';
 import CartDrawer from '@/components/CartDrawer';
@@ -16,8 +16,18 @@ export default function CartProvider({ children }: CartProviderProps) {
   const [items, setItems] = useState<readonly CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [validatingProductId, setValidatingProductId] = useState<string | null>(null);
+  const [recentlyAddedProductId, setRecentlyAddedProductId] = useState<string | null>(null);
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { mutateAsync: validateCartItem } = useValidateCartItem();
   const notifications = useNotificationService();
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current !== null) {
+        clearTimeout(addedTimerRef.current);
+      }
+    };
+  }, []);
 
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
@@ -43,14 +53,15 @@ export default function CartProvider({ children }: CartProviderProps) {
           return [...current, { product: validation.product, quantity: validation.requestedQuantity }];
         });
 
-        notifications.success({
-          title: i18n.t('cart.addedTitle', { ns: I18nNamespace.COMMON }),
-          subtitle: i18n.t('cart.addedSubtitle', {
-            ns: I18nNamespace.COMMON,
-            name: validation.product.name,
-            quantity: validation.requestedQuantity,
-          }),
-        });
+        setRecentlyAddedProductId(validation.product.id);
+        if (addedTimerRef.current !== null) {
+          clearTimeout(addedTimerRef.current);
+        }
+        addedTimerRef.current = setTimeout(() => {
+          setRecentlyAddedProductId(null);
+          addedTimerRef.current = null;
+        }, 1200);
+
         return true;
       } catch (error: unknown) {
         if (error instanceof ApiError && error.code === ServerErrorCode.OUT_OF_STOCK) {
@@ -102,6 +113,7 @@ export default function CartProvider({ children }: CartProviderProps) {
       totalPriceCents,
       isCartOpen,
       validatingProductId,
+      recentlyAddedProductId,
       openCart,
       closeCart,
       addItem,
@@ -115,6 +127,7 @@ export default function CartProvider({ children }: CartProviderProps) {
       totalPriceCents,
       isCartOpen,
       validatingProductId,
+      recentlyAddedProductId,
       openCart,
       closeCart,
       addItem,

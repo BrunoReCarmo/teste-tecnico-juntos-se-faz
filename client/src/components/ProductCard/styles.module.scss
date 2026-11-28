@@ -180,3 +180,15 @@
     cursor: not-allowed;
   }
 }
+
+.quickAddAdded {
+  background: $cor-sucesso;
+  border-color: $cor-sucesso;
+  color: #052e16;
+
+  &:hover:not(:disabled) {
+    background: $cor-sucesso;
+    border-color: $cor-sucesso;
+    color: #052e16;
+  }
+}

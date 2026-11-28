@@ -1,6 +1,6 @@
 # Juntos se Faz — Front-end (`client/`)
 
-Interface web do e-commerce **Juntos se Faz**, desenvolvida com **Next.js 16 (App Router)**, **React 19**, **TypeScript** (zero `any`), **TanStack React Query**, **Axios**, **Sass (CSS Modules)** e **i18next (`pt-BR`)**.
+Interface web do e-commerce **Juntos se Faz**, desenvolvida com **Next.js 16 (App Router)**, **React 19**, **TypeScript** (zero `any`), **TanStack React Query**, **Axios**, **Framer Motion**, **Sass (CSS Modules)** e **i18next (`pt-BR`)**.
 
 > Para a visão geral completa do projeto, integração com gateways, Docker Compose e documentação de IA, consulte o [README.md raiz](../README.md).
 

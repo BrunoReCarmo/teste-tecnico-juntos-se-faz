@@ -20,6 +20,8 @@ export interface CartContextValue {
   readonly isCartOpen: boolean;
   /** Product ID currently undergoing server-side stock validation, or `null`. */
   readonly validatingProductId: string | null;
+  /** Product ID that was just added successfully (briefly set for checkmark animation). */
+  readonly recentlyAddedProductId: string | null;
   /** Opens the cart drawer. */
   readonly openCart: () => void;
   /** Closes the cart drawer. */

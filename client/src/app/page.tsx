@@ -36,7 +36,7 @@ function HomeContent() {
   const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
 
   const { data, isLoading, isError, error, refetch } = useProducts({ category, page, limit: CATALOG_PAGE_SIZE });
-  const { addItem, validatingProductId } = useCart();
+  const { addItem, validatingProductId, recentlyAddedProductId } = useCart();
 
   const products = useMemo<readonly Product[]>(() => data?.products ?? [], [data]);
 
@@ -114,6 +114,7 @@ function HomeContent() {
                     product={product}
                     isSelected={selectedProduct?.id === product.id}
                     isAdding={validatingProductId === product.id}
+                    isJustAdded={recentlyAddedProductId === product.id}
                     onSelect={handleSelectProduct}
                     onAddToCart={handleAddToCart}
                   />
@@ -131,9 +132,6 @@ function HomeContent() {
         <section className={styles.trending}>
           <span className={styles.trendingTag}>{t('store.trendingTag')}</span>
           <p className={styles.trendingText}>{t('store.trendingDescription')}</p>
-          <button type="button" className={styles.exploreButton} onClick={handleResetFilters}>
-            {t('store.exploreCta')}
-          </button>
         </section>
 
         <StoreSeoSection />

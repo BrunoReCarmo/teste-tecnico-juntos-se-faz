@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useChangePassword } from '@/api/useChangePassword';
@@ -169,6 +170,14 @@ export default function AccountPage() {
               })}
             </nav>
 
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              >
             {activeTab === AccountTab.ORDERS && (
               <section className={styles.card} role="tabpanel">
                 <h2 className={styles.sectionTitle}>{t('account.transactionsSection')}</h2>
@@ -315,6 +324,8 @@ export default function AccountPage() {
                 </form>
               </section>
             )}
+              </motion.div>
+            </AnimatePresence>
           </>
         )}
 

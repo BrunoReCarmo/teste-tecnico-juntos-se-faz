@@ -29,7 +29,7 @@ function CategoryDetailContent() {
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
   const { data, isLoading, isError, error, refetch } = useProducts({ category: activeCategory });
-  const { addItem, validatingProductId } = useCart();
+  const { addItem, validatingProductId, recentlyAddedProductId } = useCart();
 
   const products = useMemo<readonly Product[]>(() => data?.products ?? [], [data]);
   const selectedProduct = useMemo<Product | null>(
@@ -100,6 +100,7 @@ function CategoryDetailContent() {
                   product={product}
                   isSelected={selectedProduct?.id === product.id}
                   isAdding={validatingProductId === product.id}
+                  isJustAdded={recentlyAddedProductId === product.id}
                   onSelect={handleSelectProduct}
                   onAddToCart={handleAddToCart}
                 />

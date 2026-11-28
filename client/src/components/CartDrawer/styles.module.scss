@@ -2,11 +2,7 @@
 
 .drawer {
   width: 100%;
-  padding: $espaco-6;
-  background: $cor-superficie;
-  border: 1px solid $cor-borda;
-  border-radius: $raio-lg;
-  box-shadow: $sombra-card;
+  padding: $espaco-5;
   display: flex;
   flex-direction: column;
   gap: $espaco-4;
@@ -96,11 +92,22 @@
 }
 
 .remove {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
+  border-radius: $raio-sm;
   background: transparent;
   color: $cor-erro;
-  font-size: $fonte-tamanho-xs;
   cursor: pointer;
+  transition: background $transicao, transform $transicao;
+
+  &:hover {
+    background: $cor-erro-fundo;
+    transform: scale(1.06);
+  }
 }
 
 .footer {

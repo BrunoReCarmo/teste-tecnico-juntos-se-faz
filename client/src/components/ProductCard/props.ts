@@ -8,6 +8,8 @@ export interface ProductCardProps {
   readonly isSelected: boolean;
   /** Whether server-side stock validation is in progress for this product. */
   readonly isAdding: boolean;
+  /** Whether this product was just added successfully (triggers checkmark animation). */
+  readonly isJustAdded?: boolean;
   /** Callback invoked when the card is clicked to inspect details. */
   readonly onSelect: (product: Product) => void;
   /** Callback invoked when the quick add-to-cart button is clicked. */

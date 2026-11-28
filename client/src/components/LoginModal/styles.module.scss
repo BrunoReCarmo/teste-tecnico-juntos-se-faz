@@ -4,19 +4,24 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: $espaco-3;
 }
 
 .switcher {
-  align-self: center;
+  width: 100%;
+  padding: $espaco-4 $espaco-6;
   border: none;
+  border-top: 1px solid $cor-borda;
   background: transparent;
-  color: $cor-primaria;
+  color: $cor-texto-suave;
   font-size: $fonte-tamanho-xs;
   font-weight: 700;
+  text-align: center;
   cursor: pointer;
+  transition: background $transicao, color $transicao;
 
   &:hover {
+    background: $cor-superficie-hover;
+    color: $cor-primaria;
     text-decoration: underline;
   }
 }

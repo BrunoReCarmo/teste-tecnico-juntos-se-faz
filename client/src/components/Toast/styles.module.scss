@@ -1,25 +1,5 @@
 @use '../../styles/variables' as *;
 
-@keyframes toastSlideIn {
-  from {
-    opacity: 0;
-    transform: translate3d(28px, -6px, 0) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes toastProgress {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
-}
-
 .container {
   position: fixed;
   top: $espaco-4;
@@ -38,71 +18,67 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: $espaco-3;
-  padding: $espaco-3 $espaco-4;
+  padding: $espaco-3 $espaco-4 calc(#{$espaco-3} + 4px);
   border-radius: $raio-md;
-  border: 1px solid $cor-borda;
-  border-left-width: 4px;
+  border: none;
   background: $cor-superficie;
   box-shadow: $sombra-card;
-  animation: toastSlideIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: transform $transicao, box-shadow $transicao;
-
-  &::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 3px;
-    transform-origin: left center;
-    opacity: 0.7;
-    animation: toastProgress 5000ms linear forwards;
-  }
 
   &:hover {
     transform: translateY(-2px);
-
-    &::after {
-      animation-play-state: paused;
-    }
   }
 }
 
+.progressTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.progressBar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+}
+
 .success {
-  border-left-color: $cor-sucesso;
   background: $cor-sucesso-fundo;
 
   .title {
     color: $cor-sucesso;
   }
 
-  &::after {
+  .progressBar {
     background: $cor-sucesso;
   }
 }
 
 .error {
-  border-left-color: $cor-erro;
   background: $cor-erro-fundo;
 
   .title {
     color: $cor-erro;
   }
 
-  &::after {
+  .progressBar {
     background: $cor-erro;
   }
 }
 
 .warning {
-  border-left-color: $cor-aviso;
   background: $cor-aviso-fundo;
 
   .title {
     color: $cor-aviso;
   }
 
-  &::after {
+  .progressBar {
     background: $cor-aviso;
   }
 }

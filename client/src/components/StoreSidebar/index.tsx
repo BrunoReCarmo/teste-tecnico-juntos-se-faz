@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import UserAvatar from '@/components/UserAvatar';
@@ -8,18 +9,20 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
 import { useSearch } from '@/hooks/useSearch';
 import { useTheme } from '@/hooks/useTheme';
+import { formatPrice } from '@/utils/formatPrice';
 import type { StoreSidebarProps } from './props';
 import styles from './styles.module.scss';
 
 export default function StoreSidebar({ onResetFilters }: StoreSidebarProps) {
   const { t } = useTranslation(I18nNamespace.COMMON);
   const { user, avatarColor, isAuthenticated, openLoginModal } = useAuth();
-  const { totalItems, openCart } = useCart();
+  const { totalItems, totalPriceCents, openCart } = useCart();
   const { isOpen: isSearchOpen, toggleSearch } = useSearch();
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <aside className={styles.rail} aria-label={t('store.brand')}>
+    <>
+      <aside className={styles.rail} aria-label={t('store.brand')}>
       <Link
         href="/"
         className={styles.brandButton}
@@ -116,6 +119,34 @@ export default function StoreSidebar({ onResetFilters }: StoreSidebarProps) {
           </button>
         )}
       </div>
-    </aside>
+      </aside>
+
+      <motion.button
+        type="button"
+        className={styles.mobileCartFab}
+        onClick={openCart}
+        whileTap={{ scale: 0.94 }}
+        aria-label={t('cart.openAriaLabel')}
+      >
+        <span className={styles.fabIconWrap}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <path d="M6 7h12l-1 13H7L6 7z" />
+            <path d="M9 7V5a3 3 0 016 0v2" />
+          </svg>
+          {totalItems > 0 && (
+            <motion.span
+              key={totalItems}
+              initial={{ scale: 0.6 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.18 }}
+              className={styles.fabCount}
+            >
+              {totalItems}
+            </motion.span>
+          )}
+        </span>
+        {totalItems > 0 && <span className={styles.fabPrice}>{formatPrice(totalPriceCents)}</span>}
+      </motion.button>
+    </>
   );
 }
